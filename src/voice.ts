@@ -1,4 +1,6 @@
 // Czytanie na głos: domyślnie kobiecy polski głos, z możliwością zmiany.
+import { playClip, useClips } from './clips';
+
 const FEMALE = ['zosia', 'zofia', 'paulina', 'agnieszka', 'ewa', 'maja', 'ola', 'google polski', 'female'];
 const MALE = ['krzysztof', 'marek', 'adam', 'jacek', 'male'];
 const KEY = 'squishy-masters:voice';
@@ -59,6 +61,7 @@ let waiting: number | undefined;
 
 /** Mówi dopiero po chwili: dotknięcie i animacja zdążą się narysować, zanim Safari zajmie się głosem. */
 export function speak(text: string) {
+  if (useClips) return playClip(text);
   if (!supported()) return;
   window.clearTimeout(waiting);
   waiting = window.setTimeout(() => utter(text), 120);

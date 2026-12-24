@@ -10,7 +10,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png', 'icon.svg'],
-      workbox: { globPatterns: ['**/*.{js,css,html,png,svg}'], maximumFileSizeToCacheInBytes: 3_000_000 },
+      workbox: { globPatterns: ['**/*.{js,css,html,png,svg,m4a}'], maximumFileSizeToCacheInBytes: 3_000_000 },
       manifest: {
         name: 'Squishy Masters',
         short_name: 'Squishy',

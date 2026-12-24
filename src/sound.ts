@@ -1,6 +1,9 @@
 // Dźwięki generowane w przeglądarce, bez plików.
 let ctx: AudioContext | undefined;
 
+/** Wspólny kontekst dźwięku dla odgłosów i nagrań lektora. */
+export const audio = () => (ctx ??= new AudioContext());
+
 /**
  * iOS włącza dźwięk i lektora dopiero po puszczeniu palca (nie w chwili dotknięcia),
  * a przy wyciszonym telefonie milczy, dopóki nie poprosimy o tryb odtwarzania.
@@ -8,14 +11,7 @@ let ctx: AudioContext | undefined;
 export function unlockAudio() {
   const { audioSession } = navigator as Navigator & { audioSession?: { type: string } };
   if (audioSession) audioSession.type = 'playback';
-  let spoke = false;
   const wake = () => {
-    if (!spoke && 'speechSynthesis' in window) {
-      spoke = true;
-      const silence = new SpeechSynthesisUtterance(' ');
-      silence.volume = 0;
-      speechSynthesis.speak(silence);
-    }
     if (!('AudioContext' in window)) return;
     ctx ??= new AudioContext();
     if (ctx.state === 'running') return;
@@ -82,8 +78,8 @@ export type SoundName = keyof typeof SOUNDS;
 /** pitch > 1 gra wyżej: przy rozciąganiu squishy. */
 export function play(name: SoundName, pitch = 1) {
   if (muted() || !('AudioContext' in window)) return;
-  ctx ??= new AudioContext();
-  void ctx.resume();
+  ctx = audio();
+  if (ctx.state !== 'running') void ctx.resume();
   for (const { f, to, at = 0, len, wave = 'triangle', vol = 0.18 } of SOUNDS[name] as Tone[]) {
     const t = ctx.currentTime + at;
     const gain = ctx.createGain();

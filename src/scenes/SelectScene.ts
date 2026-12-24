@@ -3,6 +3,7 @@ import { PLAYERS, type PlayerId } from '../config';
 import { alive, backdrop, popIn, sunburst } from '../fx';
 import { installed, toggleFullscreen } from '../fullscreen';
 import { FULL_H, FULL_W, hires } from '../res';
+import { useClips } from '../clips';
 import { muted, play, toggleMuted } from '../sound';
 import { currentVoice, nextVoice, speak } from '../voice';
 import { session } from '../state';
@@ -75,6 +76,8 @@ export class SelectScene extends Phaser.Scene {
     });
     const voiceName = label(this, 0, 0, `🗣️ ${currentVoice()?.name.split(' ')[0] ?? 'Głos'}`, 30);
     voice.add(voiceName);
+    // na iOS lektor gra z nagrań, więc nie ma czego wybierać
+    voice.setVisible(!useClips);
 
     const sound = () => (muted() ? '🔇' : '🔊');
     const mute = button(this, 1215, 660, 90, 80, () => {
