@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { FULL_H, FULL_W } from './res';
 import { SQUISHY_LIST } from './art/squishy';
 import { burst, confetti, popIn, sunburst } from './fx';
 import { play } from './sound';
@@ -24,7 +25,7 @@ export function finishTask(scene: Phaser.Scene, refreshHud: () => void) {
 
   scene.time.delayedCall(500, () => {
     play('win');
-    scene.add.rectangle(640, 360, 1280, 720, 0x4a3350, 0.6).setInteractive().setDepth(200);
+    scene.add.rectangle(640, 360, FULL_W, FULL_H, 0x4a3350, 0.6).setInteractive().setDepth(200);
     sunburst(scene, 640, 370, 700, 0xfff3a8, 0.25).setDepth(200);
     const card = scene.add.container(640, 370).setDepth(201);
     card.add(panel(scene, 0, 0, 560, 480));

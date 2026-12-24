@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { burst, praise, shout } from './fx';
 import { finishTask } from './reward';
+import { BLEED, FULL_W } from './res';
 import { play } from './sound';
 import { closeButton, hud, label, panel, skipButton } from './ui';
 
@@ -19,8 +20,9 @@ export abstract class MiniGame extends Phaser.Scene {
     this.finished = false;
     this.streak = 0;
     const g = this.add.graphics();
-    g.fillGradientStyle(sky, sky, 0xffffff, 0xffffff, 1).fillRect(0, 0, 1280, 520);
-    g.fillStyle(land).fillEllipse(260, 640, 900, 320).fillEllipse(1060, 660, 900, 300).fillRect(0, 520, 1280, 200);
+    g.fillStyle(sky).fillRect(-BLEED, -BLEED, FULL_W, BLEED);
+    g.fillGradientStyle(sky, sky, 0xffffff, 0xffffff, 1).fillRect(-BLEED, 0, FULL_W, 520);
+    g.fillStyle(land).fillEllipse(260, 640, 900, 320).fillEllipse(1060, 660, 900, 300).fillRect(-BLEED, 520, FULL_W, 200 + BLEED);
     const sun = this.add.circle(1150, 190, 52, 0xffe36b);
     this.tweens.add({ targets: sun, scale: 1.14, duration: 1400, yoyo: true, repeat: -1 });
     for (let i = 0; i < 4; i++) {

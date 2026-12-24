@@ -44,6 +44,7 @@ const PLAN: [SpotId, string, string?][][] = [
 export const SPOTS: Spot[] = PLAN.flatMap((row, r) =>
   row.map(([id, name, line], i) => ({ id, name, say: line, x: SLOTS[i], ...ROWS[r] })),
 );
+const nearestRoad = (y: number) => ROADS.reduce((a, b) => (Math.abs(y - b) < Math.abs(y - a) ? b : a));
 export const spotById = (id: SpotId) => SPOTS.find((s) => s.id === id) ?? SPOTS[0];
 
 export class CityScene extends Phaser.Scene {
@@ -54,6 +55,7 @@ export class CityScene extends Phaser.Scene {
   private art = new Map<SpotId, Phaser.GameObjects.Image>();
   private glow?: Phaser.GameObjects.Arc;
   private rotation?: Phaser.Time.TimerEvent;
+  private cruise?: { stop: () => void }; // jazda po dotknięciu drogi: można ją przerwać
   private rider: Phaser.GameObjects.GameObject[] = [];
 
   constructor() {
@@ -109,6 +111,16 @@ export class CityScene extends Phaser.Scene {
 
     hires(this);
     this.follow();
+    this.cruise = undefined;
+    const refit = () => this.mapOpen && this.toggleMap(true);
+    this.scale.on('resize', refit);
+    this.events.once('shutdown', () => this.scale.off('resize', refit));
+    // dotknięcie pustego miejsca przy drodze: autko tam jedzie
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer, over: unknown[]) => {
+      if (over.length) return;
+      const at = this.cameras.main.getWorldPoint(p.x, p.y);
+      this.driveToRoad(at.x, at.y);
+    });
     this.scene.launch('cityui');
     this.events.once('shutdown', () => this.scene.stop('cityui'));
 
@@ -237,14 +249,63 @@ export class CityScene extends Phaser.Scene {
   }
 
   driveTo(spot: Spot) {
-    if (this.driving) return;
+    if (this.driving && !this.cruise) return;
     play('tap');
     if (this.mapOpen) this.toggleMap(false);
-    if (spot.id === session.save.spot) return this.arrive(spot);
+    this.cruise?.stop();
+    if (Phaser.Math.Distance.Between(this.car.x, this.car.y, spot.x, spot.stopY) < 4) return this.arrive(spot);
+    this.drive({ x: spot.x, y: spot.stopY }, spot.road, () => {
+      session.save.spot = spot.id;
+      session.persist();
+      // przyhamowanie i chwila na zobaczenie efektu przed wejściem
+      play('boing', 1.3);
+      burst(this, spot.x, spot.stopY, 10, 100);
+      this.bounce(spot.id);
+      this.tweens.add({ targets: this.car, scaleY: 0.8, duration: 110, yoyo: true });
+      this.time.delayedCall(320, () => {
+        this.driving = false;
+        this.arrive(spot);
+      });
+    });
+  }
+
+  /** Jazda w dowolne miejsce na drodze (dotknięcie obok drogi też się liczy). */
+  private driveToRoad(x: number, y: number) {
+    if (this.driving && !this.cruise) return;
+    const road = nearestRoad(y);
+    const toMain = Math.abs(y - road);
+    const toCross = Math.abs(x - CROSS_X);
+    if (Math.min(toMain, toCross) > 130) return;
+    const vertical = toCross < toMain;
+    const target = vertical ? { x: CROSS_X, y: Phaser.Math.Clamp(y, 60, CITY_H - 60) } : { x: Phaser.Math.Clamp(x, 80, CITY_W - 80), y: road };
+    if (this.mapOpen) this.toggleMap(false);
+    this.cruise?.stop();
+    if (Phaser.Math.Distance.Between(this.car.x, this.car.y, target.x, target.y) < 20) return;
+    play('tap');
+    const flag = this.add.circle(target.x, target.y, 22).setStrokeStyle(8, 0xff5d8f).setDepth(1500);
+    this.tweens.add({ targets: flag, scale: 1.6, alpha: 0.2, duration: 400, yoyo: true, repeat: -1 });
+    const trip = this.drive(target, vertical ? undefined : road, () => {
+      flag.destroy();
+      this.cruise = undefined;
+      this.driving = false;
+    });
+    this.cruise = {
+      stop: () => {
+        flag.destroy();
+        trip.stop();
+        this.cruise = undefined;
+        this.driving = false;
+      },
+    };
+  }
+
+  /** Trasa po jezdniach. `road` to pozioma ulica celu; brak = cel leży na ulicy w poprzek. */
+  private drive(target: { x: number; y: number }, road: number | undefined, onArrive: () => void) {
     this.driving = true;
     play('honk');
     play('swoosh');
     // autko podskakuje i kurzy w czasie jazdy
+    const heights = this.rider.map((part) => (part as Phaser.GameObjects.Image).y);
     const hop = this.tweens.add({ targets: this.rider, y: '-=7', duration: 110, yoyo: true, repeat: -1 });
     const puffs = this.time.addEvent({
       delay: 80,
@@ -255,44 +316,53 @@ export class CityScene extends Phaser.Scene {
       },
     });
 
-    const from = spotById(session.save.spot);
-    const points = [{ x: this.car.x, y: from.road }];
-    if (from.road !== spot.road) points.push({ x: CROSS_X, y: from.road }, { x: CROSS_X, y: spot.road });
-    points.push({ x: spot.x, y: spot.road }, { x: spot.x, y: spot.stopY });
+    const here = { x: this.car.x, y: this.car.y };
+    const from = nearestRoad(here.y);
+    const onCross = Math.abs(here.x - CROSS_X) < 2 && Math.abs(here.y - from) > 2;
+    const points: { x: number; y: number }[] = [];
+    if (onCross) {
+      if (road !== undefined) points.push({ x: CROSS_X, y: road });
+    } else {
+      points.push({ x: here.x, y: from });
+      if (road === undefined) points.push({ x: CROSS_X, y: from });
+      else if (road !== from) points.push({ x: CROSS_X, y: from }, { x: CROSS_X, y: road });
+    }
+    if (road !== undefined) points.push({ x: target.x, y: road });
+    points.push(target);
 
-    let prev = { x: this.car.x, y: this.car.y };
+    let prev = here;
     const tweens = points.map((p) => {
-      const dir = p.x < prev.x ? -1 : p.x > prev.x ? 1 : 0;
-      const duration = Math.max(100, Phaser.Math.Distance.Between(prev.x, prev.y, p.x, p.y) * 1.1);
+      const dir = p.x < prev.x - 1 ? -1 : p.x > prev.x + 1 ? 1 : 0;
+      const distance = Phaser.Math.Distance.Between(prev.x, prev.y, p.x, p.y);
       prev = p;
       return {
         x: p.x,
         y: p.y,
-        duration,
+        duration: Math.max(1, distance * 1.1),
         onStart: () => {
           if (dir) this.car.setScale(dir, 1);
         },
       };
     });
-    this.tweens.chain({
+    const chain = this.tweens.chain({
       targets: this.car,
       tweens,
       onComplete: () => {
-        puffs.remove();
-        hop.stop();
-        session.save.spot = spot.id;
-        session.persist();
-        // przyhamowanie i chwila na zobaczenie efektu przed wejściem
-        play('boing', 1.3);
-        burst(this, spot.x, spot.stopY, 10, 100);
-        this.bounce(spot.id);
-        this.tweens.add({ targets: this.car, scaleY: 0.8, duration: 110, yoyo: true });
-        this.time.delayedCall(320, () => {
-          this.driving = false;
-          this.arrive(spot);
-        });
+        halt();
+        onArrive();
       },
     });
+    const halt = () => {
+      puffs.remove();
+      hop.stop();
+      this.rider.forEach((part, i) => ((part as Phaser.GameObjects.Image).y = heights[i]));
+    };
+    return {
+      stop: () => {
+        chain.stop();
+        halt();
+      },
+    };
   }
 
   /** Mały squishy skacze po trawie. Dotknięty daje monetę i ucieka. */

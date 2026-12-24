@@ -1,6 +1,7 @@
 // Efekty: iskierki, konfetti, pojawianie się, promienie, "żywa" postać.
 import Phaser from 'phaser';
 import type { Look, Part } from './art/avatar';
+import { BLEED, FULL_H, FULL_W, RES } from './res';
 import { play } from './sound';
 import { dressUp } from './texture';
 
@@ -62,13 +63,13 @@ export function sunburst(scene: Phaser.Scene, x: number, y: number, radius: numb
 /** Tło ekranu: kropki i powoli płynące bańki. */
 export function backdrop(scene: Phaser.Scene, base: number, accent = 0xffffff) {
   const g = scene.add.graphics().setDepth(-10);
-  g.fillStyle(base).fillRect(0, 0, 1280, 720);
+  g.fillStyle(base).fillRect(-BLEED, -BLEED, FULL_W, FULL_H);
   g.fillStyle(accent, 0.35);
-  for (let row = 0; row < 9; row++) {
-    for (let col = 0; col < 14; col++) g.fillCircle(col * 100 + (row % 2) * 50, row * 90 + 20, 9);
+  for (let row = -4; row < 13; row++) {
+    for (let col = -4; col < 18; col++) g.fillCircle(col * 100 + (Math.abs(row) % 2) * 50, row * 90 + 20, 9);
   }
   for (let i = 0; i < 9; i++) {
-    const bubble = scene.add.circle(Phaser.Math.Between(0, 1280), 760, Phaser.Math.Between(18, 55), accent, 0.22).setDepth(-9);
+    const bubble = scene.add.circle(Phaser.Math.Between(-160, 1440), 960, Phaser.Math.Between(18, 55), accent, 0.22).setDepth(-9);
     scene.tweens.add({
       targets: bubble,
       y: -80,
@@ -119,7 +120,7 @@ export function alive(scene: Phaser.Scene, image: Phaser.GameObjects.Image, look
 export function tapFx(scene: Phaser.Scene) {
   scene.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
     const at = scene.cameras.main.getWorldPoint(p.x, p.y);
-    const size = 1 / (scene.cameras.main.zoom / scene.scale.width) / 1280;
+    const size = RES / scene.cameras.main.zoom;
     const ring = scene.add.circle(at.x, at.y, 18 * size).setStrokeStyle(5 * size, 0xffffff).setDepth(5000);
     scene.tweens.add({ targets: ring, scale: 2.6, alpha: 0, duration: 340, onComplete: () => ring.destroy() });
   });

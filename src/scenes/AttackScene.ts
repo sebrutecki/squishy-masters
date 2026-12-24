@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { FULL_H, FULL_W } from '../res';
 import { SQUISHY_LIST } from '../art/squishy';
 import { alive, burst, confetti, popIn, sunburst } from '../fx';
 import { hires } from '../res';
@@ -48,7 +49,7 @@ export class AttackScene extends Phaser.Scene {
     hires(this);
     this.input.addPointer(3); // można tulić kilkoma palcami naraz
 
-    this.add.rectangle(CX, 360, 1280, 720, 0xff9fd0, 0.85).setInteractive();
+    this.add.rectangle(CX, 360, FULL_W, FULL_H, 0xff9fd0, 0.85).setInteractive();
     sunburst(this, CX, CY, 800, 0xffffff, 0.3);
     const title = label(this, CX, 70, 'ATAK SQUISHY!', 84).setColor('#ffffff').setStroke('#4a3350', 14).setDepth(900);
     this.tweens.add({ targets: title, scale: { from: 0.2, to: 1 }, duration: 500, ease: 'Back.out' });

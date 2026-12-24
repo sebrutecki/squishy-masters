@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
-import { showRoom } from '../art/room';
+import { pickDecor, showRoom } from '../art/room';
 import { SQUISHY_LIST } from '../art/squishy';
 import { alive, burst } from '../fx';
+import { BLEED, FULL_H, FULL_W } from '../res';
 import { play } from '../sound';
 import { session } from '../state';
 import { avatar } from '../texture';
@@ -17,6 +18,10 @@ export class HomeScene extends Phaser.Scene {
 
   create() {
     this.sleeping = false;
+    // ściana i podłoga ciągną się poza obrazek pokoju
+    const tone = (slot: 'wall' | 'floor') => Phaser.Display.Color.HexStringToColor(pickDecor(session.save.room, slot).value).color;
+    this.add.rectangle(640, 520 - FULL_H / 2, FULL_W, FULL_H, tone('wall'));
+    this.add.rectangle(640, 520 + BLEED / 2 + 100, FULL_W, BLEED + 200, tone('floor'));
     showRoom(this.add.image(640, 360, '__DEFAULT').setVisible(false), session.save.room);
     this.drawCabinet();
     const girl = avatar(this, 690, 500, session.look(), 'full', 180, 270);
@@ -92,7 +97,7 @@ export class HomeScene extends Phaser.Scene {
     play('snore');
     girl.setPosition(290, 440).setAngle(-90).setDisplaySize(140, 210);
 
-    const night = this.add.rectangle(640, 360, 1280, 720, 0x1d1847, 0).setDepth(50);
+    const night = this.add.rectangle(640, 360, FULL_W, FULL_H, 0x1d1847, 0).setDepth(50);
     const zzz = label(this, 640, 300, '🌙  Z z z…', 90).setColor('#ffffff').setDepth(51).setAlpha(0);
     this.tweens.add({
       targets: [night, zzz],

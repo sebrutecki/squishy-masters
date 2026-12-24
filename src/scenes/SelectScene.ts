@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { PLAYERS, type PlayerId } from '../config';
 import { alive, backdrop, popIn, sunburst } from '../fx';
 import { installed, toggleFullscreen } from '../fullscreen';
-import { hires } from '../res';
+import { FULL_H, FULL_W, hires } from '../res';
 import { muted, play, toggleMuted } from '../sound';
 import { currentVoice, nextVoice, speak } from '../voice';
 import { session } from '../state';
@@ -96,7 +96,7 @@ export class SelectScene extends Phaser.Scene {
 
   /** iPhone nie ma przycisku pełnego ekranu: pokazujemy, jak dodać ikonę. */
   private homeScreenHelp() {
-    const shade = this.add.rectangle(640, 360, 1280, 720, 0x4a3350, 0.6).setInteractive();
+    const shade = this.add.rectangle(640, 360, FULL_W, FULL_H, 0x4a3350, 0.6).setInteractive();
     const box = this.add.container(640, 360, [
       panel(this, 0, 0, 900, 440),
       label(this, 0, -150, 'Pełny ekran na iPhonie', 48),

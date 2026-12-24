@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { session } from '../state';
+import { RES } from '../res';
 import { button, hud, label, say, toast } from '../ui';
 import type { SpotId } from '../state';
 import { spotById, type CityScene } from './CityScene';
@@ -82,8 +83,11 @@ export class CityUiScene extends Phaser.Scene {
     const hidden = !!spot && !this.city.mapOpen && view.width > 0 && !Phaser.Geom.Rectangle.Contains(view, spot.x, spot.y);
     this.arrow.setVisible(hidden);
     if (!hidden || !spot) return;
-    const sx = ((spot.x - view.x) / view.width) * 1280;
-    const sy = ((spot.y - view.y) / view.height) * 720;
+    // ekran może pokazywać więcej niż 1280x720, równo po obu stronach
+    const w = this.scale.width / RES;
+    const h = this.scale.height / RES;
+    const sx = (1280 - w) / 2 + ((spot.x - view.x) / view.width) * w;
+    const sy = (720 - h) / 2 + ((spot.y - view.y) / view.height) * h;
     const ax = Phaser.Math.Clamp(sx, 75, 1205);
     this.arrow.setPosition(ax, Phaser.Math.Clamp(sy, 165, ax < 390 ? 420 : 650));
     this.pointer.setRotation(Math.atan2(sy - this.arrow.y, sx - this.arrow.x));

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { alive, backdrop, burst, popIn } from '../fx';
+import { BLEED, FULL_W } from '../res';
 import { play } from '../sound';
 import { session } from '../state';
 import { avatar } from '../texture';
@@ -24,7 +25,11 @@ export class RestaurantScene extends Phaser.Scene {
     this.eating = false;
     backdrop(this, 0xf3e8ff);
     const refresh = hud(this);
-    for (let x = 0; x < 1280; x += 80) this.add.rectangle(x + 40, 690, 80, 60, (x / 80) % 2 ? 0xffffff : 0xd9c2f5);
+    for (let i = -9; i < 25; i++) {
+      // kafelki sięgają też poniżej układu
+      this.add.rectangle(i * 80 + 40, 690, 80, 60, i % 2 ? 0xffffff : 0xd9c2f5);
+    }
+    this.add.rectangle(640, 720 + BLEED / 2, FULL_W, BLEED, 0xd9c2f5);
     closeButton(this);
     label(this, 890, 55, 'Pyszności', 48);
     const girl = avatar(this, 240, 400, session.look(), 'full', 280, 420);

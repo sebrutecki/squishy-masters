@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { burst, praise } from '../fx';
 import { finishTask } from '../reward';
+import { BLEED, FULL_W, RES } from '../res';
 import { play } from '../sound';
 import { session } from '../state';
 import { avatar } from '../texture';
@@ -37,12 +38,15 @@ export class DodgeScene extends Phaser.Scene {
     this.obstacles = [];
     this.stripes = [];
     this.cameras.main.setBackgroundColor('#a8e08a');
-    for (let x = 60; x < 1280; x += 190) this.add.image(x, 165, x % 380 === 60 ? 'tree' : 'bush').setDisplaySize(90, x % 380 === 60 ? 112 : 63).setAlpha(0.9);
-    this.add.rectangle(640, 450, 1280, 450, 0x8d8a99);
-    this.add.rectangle(640, 222, 1280, 14, 0xd9d5e6);
-    this.add.rectangle(640, 682, 1280, 14, 0xd9d5e6);
+    for (let i = -4; i < 11; i++) {
+      const tree = i % 2 === 0;
+      this.add.image(60 + i * 190, 165, tree ? 'tree' : 'bush').setDisplaySize(90, tree ? 112 : 63).setAlpha(0.9);
+    }
+    this.add.rectangle(640, 450, FULL_W, 450, 0x8d8a99);
+    this.add.rectangle(640, 222, FULL_W, 14, 0xd9d5e6);
+    this.add.rectangle(640, 682, FULL_W, 14, 0xd9d5e6);
     for (const y of [375, 525]) {
-      for (let x = 0; x < 1400; x += 140) this.stripes.push(this.add.rectangle(x, y, 70, 10, 0xf2f2f2));
+      for (let x = -BLEED; x < 2800 - BLEED; x += 140) this.stripes.push(this.add.rectangle(x, y, 70, 10, 0xf2f2f2));
     }
 
     this.refreshHud = hud(this);
@@ -77,14 +81,14 @@ export class DodgeScene extends Phaser.Scene {
     const dt = Math.min(delta, 50);
     const step = (dodgeSpeed * dt) / 1000;
 
-    for (const stripe of this.stripes) stripe.x = stripe.x < -60 ? stripe.x + 1400 - step : stripe.x - step;
+    for (const stripe of this.stripes) stripe.x = stripe.x < -BLEED ? stripe.x + 2800 - step : stripe.x - step;
 
     this.wait -= dt;
     if (this.wait <= 0) {
       this.wait = dodgeEveryMs;
       const lane = Phaser.Math.Between(0, 2);
       const key = Phaser.Utils.Array.GetRandom(['cone', 'rock', 'box']);
-      this.obstacles.push({ image: this.add.image(1360, LANES[lane], key).setDisplaySize(100, 100), lane, done: false });
+      this.obstacles.push({ image: this.add.image(Math.max(1360, 640 + this.scale.width / RES / 2 + 60), LANES[lane], key).setDisplaySize(100, 100), lane, done: false });
     }
 
     for (const o of this.obstacles) {
@@ -111,7 +115,7 @@ export class DodgeScene extends Phaser.Scene {
     }
 
     this.obstacles = this.obstacles.filter((o) => {
-      if (o.image.x > -100) return true;
+      if (o.image.x > 640 - this.scale.width / RES / 2 - 100) return true;
       o.image.destroy();
       return false;
     });
