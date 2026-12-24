@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { SQUISHY_LIST } from '../art/squishy';
 import { ITEMS, type Item, type ShopId } from '../items';
+import { backdrop, burst, popIn, sunburst } from '../fx';
 import { play } from '../sound';
 import { session } from '../state';
 import { avatar, dressUp } from '../texture';
@@ -23,6 +24,7 @@ const TITLES: Record<ShopId, string> = {
 export class ShopScene extends Phaser.Scene {
   private shop: ShopId = 'squishyShop';
   private selected?: Ware;
+  private page = 0;
 
   constructor() {
     super('shop');
@@ -31,10 +33,12 @@ export class ShopScene extends Phaser.Scene {
   init(data: { shop: ShopId }) {
     this.shop = data.shop;
     this.selected = undefined;
+    this.page = 0;
   }
 
   create() {
-    this.cameras.main.setBackgroundColor(this.shop === 'squishyShop' ? '#e2f4ff' : '#fff1d6');
+    backdrop(this, this.shop === 'squishyShop' ? 0xd6efff : 0xffedc9);
+    sunburst(this, 200, 340, 300, 0xffffff, 0.55);
     this.refreshHud = hud(this);
     closeButton(this);
     label(this, 890, 55, TITLES[this.shop], 48);
@@ -49,6 +53,19 @@ export class ShopScene extends Phaser.Scene {
 
     this.tiles = this.add.container(0, 0);
     this.drawTiles();
+    popIn(this, this.tiles.list as Phaser.GameObjects.Container[], 40);
+
+    const pages = Math.ceil(this.wares().length / 12);
+    if (pages > 1) {
+      const counter = label(this, 810, 690, `1/${pages}`, 34);
+      [-1, 1].forEach((dir) =>
+        button(this, 810 + dir * 130, 690, 150, 56, () => {
+          this.page = (this.page + dir + pages) % pages;
+          counter.setText(`${this.page + 1}/${pages}`);
+          this.drawTiles();
+        }).add(label(this, 0, 0, dir < 0 ? '◀' : '▶', 34)),
+      );
+    }
     say(isSquishy ? 'Wybierz squishy!' : 'Co chcesz przymierzyć?');
   }
 
@@ -75,9 +92,9 @@ export class ShopScene extends Phaser.Scene {
 
   private drawTiles() {
     this.tiles.removeAll(true);
-    this.wares().forEach((ware, i) => {
+    this.wares().slice(this.page * 12, this.page * 12 + 12).forEach((ware, i) => {
       const x = 500 + (i % 4) * 205;
-      const y = 200 + Math.floor(i / 4) * 185;
+      const y = 195 + Math.floor(i / 4) * 182;
       const worn = ware.item && session.save.wearing[ware.item.slot] === ware.id;
       const fill = this.selected?.id === ware.id ? 0xfff3a8 : worn ? 0xc8f7b0 : 0xffffff;
       const tile = button(this, x, y, 185, 170, () => this.pick(ware), fill);
@@ -116,6 +133,8 @@ export class ShopScene extends Phaser.Scene {
     }
     this.buy.setVisible(!!this.selected && !this.has(this.selected));
     this.buyText.setText(`Kup ✔  ${ware.price}`);
+    play('pop');
+    burst(this, 200, 300, 8, 150);
     this.drawTiles();
   }
 
@@ -137,7 +156,10 @@ export class ShopScene extends Phaser.Scene {
     this.refreshHud();
     this.drawTiles();
     play('coin');
+    play('sparkle');
+    burst(this, 200, 340, 22, 230);
     say(ware.item ? 'Ale ładnie wyglądasz!' : 'Nowe squishy w gablocie!');
+    if (!ware.item) say(`Masz nowe squishy: ${SQUISHY_LIST.find((q) => q.id === ware.id)!.name}!`);
     this.tweens.add({ targets: this.preview, y: 310, duration: 160, yoyo: true, repeat: 2 });
   }
 }

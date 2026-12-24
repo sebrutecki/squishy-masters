@@ -1,5 +1,6 @@
 // Awatar składany z warstw. Nowa fryzura czy ubranie = nowy wpis w tym pliku i w items.ts.
-const INK = '#4a3350';
+import { RES } from '../res';
+import { INK, s, shine, thin } from './svg';
 
 export interface Look {
   skin: string;
@@ -13,12 +14,11 @@ export interface Look {
   necklace?: 'pearls' | 'pendant';
   earrings?: string;
   topper?: 'crown' | 'bow' | 'flower';
+  blink?: boolean;
 }
 
 export type Part = 'full' | 'head' | 'torso' | 'feet';
 
-const s = `stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
-const thin = `stroke="${INK}" stroke-width="3" stroke-linejoin="round"`;
 
 const backCircle = (c: string) => `<circle cx="100" cy="88" r="66" fill="${c}" ${s}/>`;
 
@@ -62,7 +62,7 @@ function outfit(look: Look): string {
       <path d="M70 165 H130" stroke="#ff6f91" stroke-width="10"/><path d="M64 184 H136" stroke="#ffd34d" stroke-width="10"/>
       <path d="M59 203 H141" stroke="#6fd66f" stroke-width="10"/><path d="M54 222 H146" stroke="#5bb8f5" stroke-width="10"/>`;
   }
-  return `${dress}<circle cx="100" cy="185" r="7" fill="#fff"/><circle cx="80" cy="215" r="6" fill="#fff"/><circle cx="120" cy="215" r="6" fill="#fff"/>`;
+  return `${dress}<path d="M80 148 Q90 166 100 150 Q110 166 120 148 Z" fill="#fff" ${thin}/><circle cx="100" cy="185" r="7" fill="#fff"/><circle cx="80" cy="215" r="6" fill="#fff"/><circle cx="120" cy="215" r="6" fill="#fff"/>`;
 }
 
 function body(look: Look): string {
@@ -104,13 +104,21 @@ function face(look: Look): string {
     : '';
   return `
     <circle cx="100" cy="92" r="56" fill="${look.skin}" ${s}/>
-    <ellipse cx="80" cy="100" rx="7" ry="10" fill="${INK}"/>
-    <ellipse cx="120" cy="100" rx="7" ry="10" fill="${INK}"/>
-    <circle cx="82" cy="96" r="3" fill="#fff"/>
-    <circle cx="122" cy="96" r="3" fill="#fff"/>
-    <circle cx="66" cy="118" r="9" fill="#ff8fa8" opacity="0.6"/>
-    <circle cx="134" cy="118" r="9" fill="#ff8fa8" opacity="0.6"/>
-    <path d="M86 122 Q100 136 114 122" fill="none" ${s}/>
+    <circle cx="100" cy="92" r="54" fill="url(#skin)"/>
+    ${[80, 120]
+      .map((x) =>
+        look.blink
+          ? `<path d="M${x - 10} 100 Q${x} 110 ${x + 10} 100" fill="none" ${s}/>`
+          : `<ellipse cx="${x}" cy="101" rx="10" ry="12" fill="${INK}"/><ellipse cx="${x}" cy="105" rx="7" ry="6" fill="#6b4aa0"/>
+      <circle cx="${x + 3.5}" cy="96" r="4" fill="#fff"/><circle cx="${x - 3.5}" cy="106" r="2" fill="#fff"/>`,
+      )
+      .join('')}
+    <path d="M69 94 L63 90 M72 90 L68 85 M131 94 L137 90 M128 90 L132 85" ${thin}/>
+    <path d="M71 80 Q80 75 89 80 M111 80 Q120 75 129 80" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+    <path d="M97 112 Q100 116 103 112" fill="none" stroke="#d99a7a" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="65" cy="120" rx="10" ry="7" fill="#ff7b9c" opacity="0.5"/>
+    <ellipse cx="135" cy="120" rx="10" ry="7" fill="#ff7b9c" opacity="0.5"/>
+    <path d="M87 124 Q100 142 113 124 Q100 130 87 124 Z" fill="#e8607a" ${thin}/>
     ${glasses}${earrings}`;
 }
 
@@ -143,7 +151,9 @@ export function avatarSvg(look: Look, part: Part = 'full'): string {
   const torso = part === 'head' ? '' : body(look);
   // mniejsza postać stoi na tej samej podłodze; zbliżeń (miniatury w sklepie) nie skalujemy
   const k = part === 'full' ? (look.size ?? 1) : 1;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${box}">
+  const gloss = `<path d="M62 66 Q76 42 106 40" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="0.55"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(w * RES)}" height="${Math.round(h * RES)}" viewBox="${box}">
+    ${shine('skin').replace('stop-opacity="0.8"', 'stop-opacity="0.35"').replace('stop-opacity="0.22"', 'stop-opacity="0.1"')}
     <g transform="translate(100 292) scale(${k}) translate(-100 -292)">
-    ${hairBack[look.hair](look.hairColor)}${torso}${face(look)}${hairFront[look.hair](look.hairColor)}${topper(look)}</g></svg>`;
+    ${hairBack[look.hair](look.hairColor)}${torso}${face(look)}${hairFront[look.hair](look.hairColor)}${gloss}${topper(look)}</g></svg>`;
 }

@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
+import { hires, RES } from './res';
 import { muted, play } from './sound';
+import { speak } from './voice';
 import { session } from './state';
 
 export const FONT = 'ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", sans-serif';
@@ -7,17 +9,13 @@ export const INK = '#4a3350';
 
 /** Czyta polecenie na głos (tylko dla łatwiejszego poziomu). */
 export function say(text: string) {
-  if (muted() || !session.player.difficulty.readAloud || !('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'pl-PL';
-  u.rate = 0.95;
-  speechSynthesis.speak(u);
+  if (muted() || !session.player.difficulty.readAloud) return;
+  speak(text);
 }
 
 export function label(scene: Phaser.Scene, x: number, y: number, text: string, size = 32) {
   return scene.add
-    .text(x, y, text, { fontFamily: FONT, fontSize: `${size}px`, color: INK, fontStyle: 'bold' })
+    .text(x, y, text, { fontFamily: FONT, fontSize: `${size}px`, color: INK, fontStyle: 'bold', resolution: RES, padding: { y: 4 } })
     .setOrigin(0.5);
 }
 
@@ -56,6 +54,8 @@ export function button(
     .setInteractive({ useHandCursor: true })
     .on('pointerdown', () => {
       play('tap');
+      // przycisk "sprężynuje" pod palcem
+      scene.tweens.add({ targets: box, scale: { from: 0.9, to: 1 }, duration: 180, ease: 'Back.out' });
       onTap();
     });
   return box;
@@ -66,7 +66,8 @@ export function closeButton(scene: Phaser.Scene) {
   button(scene, 1225, 48, 80, 72, () => scene.scene.start('city')).add(label(scene, 0, 0, '✕', 44));
 }
 
-export function hud(scene: Phaser.Scene) {
+export function hud(scene: Phaser.Scene, overlay = false) {
+  hires(scene, overlay);
   panel(scene, 180, 50, 330, 80);
   scene.add.image(44, 32, 'bolt').setDisplaySize(34, 34);
   scene.add.image(44, 68, 'cupcake').setDisplaySize(34, 34);

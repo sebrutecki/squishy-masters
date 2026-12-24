@@ -12,7 +12,10 @@ export class BootScene extends Phaser.Scene {
 
   async create() {
     const art: Record<string, string> = { ...WORLD, ...EXTRAS };
-    for (const q of SQUISHY_LIST) art[q.id] = q.svg;
+    for (const q of SQUISHY_LIST) {
+      art[q.id] = q.svg;
+      art[`${q.id}-w`] = q.wink;
+    }
     await Promise.all(Object.entries(art).map(([key, svg]) => addSvg(this.textures, key, svg)));
     this.scene.start('select');
   }

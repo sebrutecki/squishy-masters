@@ -20,6 +20,30 @@ export interface Difficulty {
   dodgeSpeed: number; // przeszkody: prędkość
   dodgeEveryMs: number; // przeszkody: co ile się pojawiają
   dodgePenalty: number; // przeszkody: ile punktów zabiera zderzenie
+
+  catchGoal: number; // łapanie: ile owoców
+  catchSpeed: number; // łapanie: prędkość spadania
+  catchEveryMs: number;
+  catchRocks: boolean; // łapanie: czy spadają też kamienie
+
+  simonStart: number; // melodia: długość na początku
+  simonGoal: number; // melodia: długość na końcu
+  simonStepMs: number;
+
+  bubbles: number; // bańki: do ilu liczymy
+  bubbleDrift: number; // bańki: jak mocno pływają
+
+  scoops: number; // lody: ile gałek
+  orders: number; // lody: ile zamówień
+  orderShownMs: number; // lody: po jakim czasie wzór znika (0 = widać cały czas)
+
+  oddRounds: number; // znajdź inne: ile rund
+  oddItems: number; // znajdź inne: ile obrazków
+  oddSubtle: boolean; // znajdź inne: różni się tylko mrugnięciem
+
+  countRounds: number; // liczenie: ile rund
+  countMax: number; // liczenie: największa liczba
+  countMath: boolean; // liczenie: dodawanie i odejmowanie
 }
 
 const easy: Difficulty = {
@@ -29,15 +53,33 @@ const easy: Difficulty = {
   squishyEvery: 2,
   taskDelayMs: [3000, 6000],
   readAloud: true,
-  pairs: 2,
+  pairs: 4,
   previewMs: 2500,
-  mismatchMs: 1600,
-  poopGoal: 5,
+  mismatchMs: 1400,
+  poopGoal: 6,
   poopLifeMs: 0,
   dodgeGoal: 5,
   dodgeSpeed: 260,
   dodgeEveryMs: 2400,
   dodgePenalty: 0,
+  catchGoal: 8,
+  catchSpeed: 230,
+  catchEveryMs: 1300,
+  catchRocks: false,
+  simonStart: 2,
+  simonGoal: 4,
+  simonStepMs: 800,
+  bubbles: 8,
+  bubbleDrift: 12,
+  scoops: 3,
+  orders: 2,
+  orderShownMs: 0,
+  oddRounds: 4,
+  oddItems: 8,
+  oddSubtle: false,
+  countRounds: 4,
+  countMax: 7,
+  countMath: false,
 };
 
 const hard: Difficulty = {
@@ -47,15 +89,33 @@ const hard: Difficulty = {
   squishyEvery: 3,
   taskDelayMs: [8000, 15000],
   readAloud: false,
-  pairs: 6,
+  pairs: 10,
   previewMs: 0,
-  mismatchMs: 900,
+  mismatchMs: 800,
   poopGoal: 12,
   poopLifeMs: 1700,
   dodgeGoal: 15,
   dodgeSpeed: 520,
   dodgeEveryMs: 1100,
   dodgePenalty: 1,
+  catchGoal: 20,
+  catchSpeed: 430,
+  catchEveryMs: 700,
+  catchRocks: true,
+  simonStart: 3,
+  simonGoal: 7,
+  simonStepMs: 520,
+  bubbles: 20,
+  bubbleDrift: 36,
+  scoops: 5,
+  orders: 3,
+  orderShownMs: 4000,
+  oddRounds: 6,
+  oddItems: 24,
+  oddSubtle: true,
+  countRounds: 6,
+  countMax: 20,
+  countMath: true,
 };
 
 export type PlayerId = 'julka' | 'helka';

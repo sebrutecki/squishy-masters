@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { SQUISHY_LIST } from '../art/squishy';
+import { backdrop, burst, popIn } from '../fx';
 import { finishTask } from '../reward';
 import { play } from '../sound';
 import { session } from '../state';
@@ -28,28 +29,30 @@ export class MemoryScene extends Phaser.Scene {
     this.picked = [];
     this.found = 0;
     this.locked = false;
-    this.cameras.main.setBackgroundColor('#cfefff');
+    backdrop(this, 0xcfefff);
     this.refreshHud = hud(this);
     closeButton(this);
 
     const keys = Phaser.Utils.Array.Shuffle(SQUISHY_LIST.map((q) => q.id)).slice(0, pairs);
     const faces = Phaser.Utils.Array.Shuffle([...keys, ...keys]);
-    const cols = Math.ceil(faces.length / (faces.length > 4 ? 3 : 2));
+    const big = faces.length <= 8;
+    const cols = big ? 4 : 5;
     const rows = Math.ceil(faces.length / cols);
-    const big = faces.length <= 4;
-    const [w, h, gap] = big ? [220, 264, 40] : [150, 180, 24];
+    const [w, h, gap] = big ? [210, 250, 34] : [122, 138, 14];
 
     const cards: Card[] = faces.map((face, i) => {
       const x = 640 + ((i % cols) - (cols - 1) / 2) * (w + gap);
-      const y = 405 + (Math.floor(i / cols) - (rows - 1) / 2) * (h + gap);
+      const y = 410 + (Math.floor(i / cols) - (rows - 1) / 2) * (h + gap);
       const front = this.add.image(0, 0, 'cardFront').setDisplaySize(w, h);
-      const picture = this.add.image(0, 0, face).setDisplaySize(w * 0.85, w * 0.85);
+      const picture = this.add.image(0, 0, face).setDisplaySize(w * 0.88, w * 0.88);
       const back = this.add.image(0, 0, 'cardBack').setDisplaySize(w, h);
       const box = this.add.container(x, y, [front, picture, back]).setSize(w, h);
       const card: Card = { face, box, back, picture, open: false };
       box.setInteractive({ useHandCursor: true }).on('pointerdown', () => this.pick(card));
       return card;
     });
+
+    popIn(this, cards.map((c) => c.box), 35);
 
     if (previewMs) {
       this.locked = true;
@@ -93,7 +96,8 @@ export class MemoryScene extends Phaser.Scene {
     }
 
     this.time.delayedCall(350, () => {
-      this.tweens.add({ targets: [a.box, b.box], scale: 1.12, duration: 160, yoyo: true });
+      this.tweens.add({ targets: [a.box, b.box], scale: 1.14, angle: 6, duration: 160, yoyo: true });
+      for (const card of [a, b]) burst(this, card.box.x, card.box.y, 9, 100);
       play('good');
       this.locked = false;
       if (++this.found === session.player.difficulty.pairs) {

@@ -1,0 +1,13 @@
+import Phaser from 'phaser';
+import { tapFx } from './fx';
+
+/** Mnożnik ostrości: rysujemy w większej rozdzielczości, a układ dalej liczymy w 1280x720. */
+export const RES = Math.min(2, Math.max(1.5, window.devicePixelRatio || 1));
+
+export function hires(scene: Phaser.Scene, overlay = false) {
+  scene.cameras.main.setZoom(RES).centerOn(640, 360);
+  // nakładka (przyciski nad miastem) nie błyska i nie dubluje efektów dotyku
+  if (overlay) return;
+  scene.cameras.main.fadeIn(260, 255, 255, 255);
+  tapFx(scene);
+}

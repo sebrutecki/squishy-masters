@@ -1,9 +1,7 @@
 // Jedzenie, przeszkody, pies i inne drobiazgi.
-const INK = '#4a3350';
-const s = `stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
+import { INK, s, svg as base, thin } from './svg';
 
-const svg = (w: number, h: number, inner: string) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${w * 2}" height="${h * 2}" viewBox="0 0 ${w} ${h}">${inner}</svg>`;
+const svg = (w: number, h: number, inner: string) => base(w, h, inner, 2);
 
 export const EXTRAS = {
   apple: svg(
@@ -57,4 +55,18 @@ export const EXTRAS = {
   rock: svg(100, 100, `<path d="M10 85 L22 45 L48 28 L76 38 L92 85 Z" fill="#b7b4c2" ${s}/><path d="M36 50 L48 42" ${s}/>`),
   box: svg(100, 100, `<rect x="14" y="24" width="72" height="68" rx="8" fill="#d9a577" ${s}/><path d="M14 48 H86 M50 24 V92" ${s}/>`),
   sparkle: svg(100, 100, `<path d="M50 4 L60 40 L96 50 L60 60 L50 96 L40 60 L4 50 L40 40 Z" fill="#fff6a8" ${s}/>`),
+  basket: svg(
+    160,
+    100,
+    `<path d="M22 30 Q80 -14 138 30" fill="none" ${s}/><path d="M10 30 H150 L132 94 H28 Z" fill="#d9a05b" ${s}/>
+     <path d="M16 50 H144 M22 72 H138 M46 30 L54 94 M80 30 V94 M114 30 L106 94" fill="none" ${thin}/>`,
+  ),
+  wafer: svg(100, 130, `<path d="M10 8 H90 L50 124 Z" fill="#f3c583" ${s}/><path d="M22 20 L66 80 M50 14 L76 50 M78 20 L34 80 M50 14 L24 50" fill="none" stroke="#c98b5a" stroke-width="3"/>`),
+  // biała gałka: kolor nadaje gra
+  scoop: svg(100, 80, `<path d="M8 58 C0 26 24 6 50 6 C76 6 100 26 92 58 Q84 74 72 64 Q62 78 50 66 Q38 78 28 64 Q16 74 8 58 Z" fill="#fff" ${s}/><ellipse cx="32" cy="28" rx="10" ry="7" fill="#fff" stroke="#ddd" stroke-width="3"/>`),
+  bubble: svg(100, 100, `<circle cx="50" cy="50" r="46" fill="#bfeaff" fill-opacity="0.75" ${s}/><path d="M24 42 Q28 22 48 18" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>`),
+  // białe, żeby można je było barwić
+  'p-star': svg(40, 40, `<path d="M20 2 L25 14 L38 15 L28 24 L31 37 L20 30 L9 37 L12 24 L2 15 L15 14 Z" fill="#fff"/>`),
+  'p-heart': svg(40, 40, `<path d="M20 36 C0 24 2 7 13 6 C18 6 20 11 20 13 C20 11 22 6 27 6 C38 7 40 24 20 36 Z" fill="#fff"/>`),
+  'p-dot': svg(40, 40, `<circle cx="20" cy="20" r="16" fill="#fff"/>`),
 };

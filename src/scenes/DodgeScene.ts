@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { burst } from '../fx';
 import { finishTask } from '../reward';
 import { play } from '../sound';
 import { session } from '../state';
@@ -36,7 +37,10 @@ export class DodgeScene extends Phaser.Scene {
     this.obstacles = [];
     this.stripes = [];
     this.cameras.main.setBackgroundColor('#a8e08a');
+    for (let x = 60; x < 1280; x += 190) this.add.image(x, 165, x % 380 === 60 ? 'tree' : 'bush').setDisplaySize(90, x % 380 === 60 ? 112 : 63).setAlpha(0.9);
     this.add.rectangle(640, 450, 1280, 450, 0x8d8a99);
+    this.add.rectangle(640, 222, 1280, 14, 0xd9d5e6);
+    this.add.rectangle(640, 682, 1280, 14, 0xd9d5e6);
     for (const y of [375, 525]) {
       for (let x = 0; x < 1400; x += 140) this.stripes.push(this.add.rectangle(x, y, 70, 10, 0xf2f2f2));
     }
@@ -46,7 +50,7 @@ export class DodgeScene extends Phaser.Scene {
     panel(this, 800, 50, 240, 80);
     this.add.image(735, 50, 'star').setDisplaySize(56, 56);
     this.counter = label(this, 840, 50, `0/${session.player.difficulty.dodgeGoal}`, 40);
-    label(this, 640, 160, 'Dotknij drogi, żeby zmienić pas', 32);
+    label(this, 640, 122, 'Dotknij drogi, żeby zmienić pas', 30);
 
     const look = session.look();
     const k = look.size ?? 1;
@@ -54,12 +58,14 @@ export class DodgeScene extends Phaser.Scene {
     const body = this.add.image(0, 12, 'carBody').setDisplaySize(200, 100);
     this.car = this.add.container(CAR_X, LANES[this.lane], [head, body]).setDepth(10);
 
+    this.tweens.add({ targets: [head, body], y: '-=6', duration: 130, yoyo: true, repeat: -1 });
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      if (p.y < 200) return; // górny pasek to przyciski
-      const lane = LANES.reduce((best, y, i) => (Math.abs(p.y - y) < Math.abs(p.y - LANES[best]) ? i : best), 0);
+      const py = this.cameras.main.getWorldPoint(p.x, p.y).y;
+      if (py < 200) return; // górny pasek to przyciski
+      const lane = LANES.reduce((best, y, i) => (Math.abs(py - y) < Math.abs(py - LANES[best]) ? i : best), 0);
       if (lane === this.lane) return;
       this.lane = lane;
-      play('tap');
+      play('swoosh');
       this.tweens.add({ targets: this.car, y: LANES[lane], duration: 180, ease: 'Sine.out' });
     });
   }
@@ -91,7 +97,8 @@ export class DodgeScene extends Phaser.Scene {
         this.passed = Math.max(0, this.passed - dodgePenalty);
       } else if (o.image.x < CAR_X - 130) {
         o.done = true;
-        play('good');
+        play('pop', 1.4);
+        burst(this, CAR_X, this.car.y - 40, 7, 90);
         this.passed++;
       }
       this.counter.setText(`${this.passed}/${dodgeGoal}`);

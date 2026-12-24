@@ -1,12 +1,14 @@
 import Phaser from 'phaser';
 import { SQUISHY_LIST } from '../art/squishy';
+import { alive, burst } from '../fx';
 import { play } from '../sound';
 import { session } from '../state';
 import { avatar } from '../texture';
-import { button, hud, label, say } from '../ui';
+import { button, hud, label, panel, say } from '../ui';
 
 export class HomeScene extends Phaser.Scene {
   private sleeping = false;
+  private life!: ReturnType<typeof alive>;
 
   constructor() {
     super('home');
@@ -14,9 +16,10 @@ export class HomeScene extends Phaser.Scene {
 
   create() {
     this.sleeping = false;
-    this.add.image(640, 360, 'room');
+    this.add.image(640, 360, 'room').setDisplaySize(1280, 720);
     this.drawCabinet();
     const girl = avatar(this, 690, 500, session.look(), 'full', 180, 270);
+    this.life = alive(this, girl, () => session.look(), 'full', 180, 270);
     const refresh = hud(this);
 
     const exit = button(this, 1150, 640, 200, 90, () => !this.sleeping && this.scene.start('city'));
@@ -34,33 +37,31 @@ export class HomeScene extends Phaser.Scene {
   }
 
   private drawCabinet() {
-    const have = SQUISHY_LIST.filter((q) => session.save.squishies.includes(q.id)).length;
-    label(this, 1000, 85, `Moje Squishy ${have}/${SQUISHY_LIST.length}`, 34);
-
-    SQUISHY_LIST.forEach((q, i) => {
-      const x = 866 + (i % 4) * 89;
-      const y = 201 + Math.floor(i / 4) * 119;
-      const toy = this.add.image(x, y, q.id).setDisplaySize(82, 82);
-      if (!session.save.squishies.includes(q.id)) {
-        // cień: podpowiada, co jeszcze można zdobyć
-        toy.setTint(0x8a86a8).setAlpha(0.25);
-        if (q.price === 'task') label(this, x, y, '★', 34).setColor('#e8a800');
-        return;
-      }
-      const size = toy.scaleX;
-      toy.setInteractive({ useHandCursor: true }).on('pointerdown', () => {
-        play('squish');
-        this.tweens.killTweensOf(toy);
-        toy.setScale(size);
-        this.tweens.add({ targets: toy, scaleX: size * 1.35, scaleY: size * 0.65, duration: 120, yoyo: true, repeat: 1 });
-      });
+    const owned = SQUISHY_LIST.filter((q) => session.save.squishies.includes(q.id));
+    label(this, 1000, 85, `Moje Squishy ${owned.length}/${SQUISHY_LIST.length}`, 34);
+    // ostatnio zdobyte na półkach; reszta po otwarciu gabloty
+    session.save.squishies.slice(-12).forEach((id, i) => {
+      const toy = this.add.image(866 + (i % 4) * 89, 201 + Math.floor(i / 4) * 119, id).setDisplaySize(84, 84);
+      this.tweens.add({ targets: toy, scaleY: toy.scaleY * 0.9, scaleX: toy.scaleX * 1.08, duration: 700, delay: i * 120, yoyo: true, repeat: -1 });
     });
+    this.add
+      .zone(1000, 320, 400, 400)
+      .setInteractive({ useHandCursor: true })
+      .on('pointerdown', () => {
+        if (this.sleeping) return;
+        play('tap');
+        this.scene.start('cabinet');
+      });
+    panel(this, 1000, 545, 250, 56);
+    label(this, 1000, 545, '👆 Otwórz', 30);
   }
 
   private sleep(girl: Phaser.GameObjects.Image, refresh: () => void) {
     if (this.sleeping) return;
     this.sleeping = true;
     say('Dobranoc!');
+    this.life.stop();
+    play('snore');
     girl.setPosition(290, 440).setAngle(-90).setDisplaySize(140, 210);
 
     const night = this.add.rectangle(640, 360, 1280, 720, 0x1d1847, 0).setDepth(50);
@@ -81,7 +82,9 @@ export class HomeScene extends Phaser.Scene {
         zzz.destroy();
         girl.setPosition(690, 500).setAngle(0).setDisplaySize(180, 270);
         this.sleeping = false;
-        play('good');
+        this.life.start();
+        play('win');
+        burst(this, 690, 420, 20, 220);
         say('Dzień dobry!');
       },
     });

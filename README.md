@@ -19,6 +19,8 @@ npm run dev
 - `src/config.ts`: trudność i wygląd awatarów
 - `src/items.ts`: rzeczy i ceny u fryzjera, w butiku i u jubilera
 - `src/art/`: rysunki (SVG pisane w kodzie), w `squishy.ts` także ceny squishy
+- `src/games.ts`: lista minigier i ich rotacja
+- `src/voice.ts`, `src/sound.ts`, `src/fx.ts`: głos, odgłosy i efekty
 - `src/scenes/`: ekrany gry
 
 ## Na ekranie głównym

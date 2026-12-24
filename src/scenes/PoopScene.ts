@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { burst } from '../fx';
 import { finishTask } from '../reward';
 import { play } from '../sound';
 import { session } from '../state';
@@ -19,6 +20,8 @@ export class PoopScene extends Phaser.Scene {
     this.collected = 0;
     this.cameras.main.setBackgroundColor('#bdeaa0');
     this.refreshHud = hud(this);
+    for (const [x, y] of [[80, 190], [430, 140], [1090, 170], [1230, 330]]) this.add.image(x, y, 'appletree').setDisplaySize(120, 150);
+    for (let i = 0; i < 26; i++) label(this, Phaser.Math.Between(20, 1260), Phaser.Math.Between(260, 700), i % 2 ? '🌼' : '🌱', 24);
     closeButton(this);
     panel(this, 800, 50, 240, 80);
     this.add.image(735, 50, 'poop').setDisplaySize(60, 60);
@@ -68,10 +71,12 @@ export class PoopScene extends Phaser.Scene {
     };
     if (poopLifeMs) this.time.delayedCall(poopLifeMs, remove);
 
+    this.tweens.add({ targets: poop, angle: { from: -6, to: 6 }, duration: 600, yoyo: true, repeat: -1 });
     zone.on('pointerdown', () => {
       if (this.collected >= poopGoal) return;
       remove();
-      play('good');
+      play('pop');
+      burst(this, x, y, 10, 90);
       const spark = this.add.image(x, y, 'sparkle').setDisplaySize(90, 90);
       this.tweens.add({ targets: spark, alpha: 0, angle: 90, duration: 450, onComplete: () => spark.destroy() });
       this.collected++;

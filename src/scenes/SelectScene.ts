@@ -1,6 +1,9 @@
 import Phaser from 'phaser';
 import { PLAYERS, type PlayerId } from '../config';
-import { muted, toggleMuted } from '../sound';
+import { alive, backdrop, popIn, sunburst } from '../fx';
+import { hires } from '../res';
+import { muted, play, toggleMuted } from '../sound';
+import { currentVoice, nextVoice, speak } from '../voice';
 import { session } from '../state';
 import { avatar } from '../texture';
 import { button, label, say } from '../ui';
@@ -11,8 +14,11 @@ export class SelectScene extends Phaser.Scene {
   }
 
   create() {
-    this.cameras.main.setBackgroundColor('#ffd6e8');
-    label(this, 640, 80, 'Squishy Masters', 72);
+    hires(this);
+    backdrop(this, 0xffd6e8);
+    sunburst(this, 640, 440, 760, 0xffffff, 0.3);
+    const title = label(this, 640, 80, 'Squishy Masters', 80).setColor('#ff5d8f').setStroke('#ffffff', 14);
+    this.tweens.add({ targets: title, scale: 1.06, angle: { from: -1.5, to: 1.5 }, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     label(this, 640, 160, 'Kto gra?', 40);
 
     (Object.keys(PLAYERS) as PlayerId[]).forEach((id, i) => {
@@ -23,7 +29,11 @@ export class SelectScene extends Phaser.Scene {
       });
       // na kartach widać aktualne ubranie każdej z dziewczynek
       session.load(id);
-      card.add(avatar(this, 0, -35, session.look(), 'full', 240, 360));
+      const look = session.look();
+      const girl = avatar(this, 0, -35, look, 'full', 240, 360);
+      card.add(girl);
+      alive(this, girl, () => look, 'full', 240, 360);
+      popIn(this, [card], 0);
       card.add(label(this, 0, 185, PLAYERS[id].name, 48));
     });
 
@@ -34,9 +44,19 @@ export class SelectScene extends Phaser.Scene {
       this.tweens.add({ targets: sq, y: y - 16, duration: 900 + i * 150, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     });
 
+    // wybór głosu: kolejne dotknięcia przełączają polskie głosy z urządzenia
+    const voice = button(this, 108, 660, 176, 80, () => {
+      const chosen = nextVoice() ?? currentVoice();
+      voiceName.setText(`🗣️ ${chosen?.name.split(' ')[0] ?? 'Głos'}`);
+      speak('Cześć! Pobawimy się squishy?');
+    });
+    const voiceName = label(this, 0, 0, `🗣️ ${currentVoice()?.name.split(' ')[0] ?? 'Głos'}`, 30);
+    voice.add(voiceName);
+
     const sound = () => (muted() ? '🔇' : '🔊');
     const mute = button(this, 1215, 660, 90, 80, () => {
       toggleMuted();
+      play('sparkle');
       icon.setText(sound());
     });
     const icon = label(this, 0, 0, sound(), 40);

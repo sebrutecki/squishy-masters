@@ -1,5 +1,6 @@
 // Zapis postępów w przeglądarce, osobno dla każdej dziewczynki.
 import type { Look } from './art/avatar';
+import type { GameId } from './games';
 import { PLAYERS, type PlayerId } from './config';
 import { ITEMS } from './items';
 
@@ -12,7 +13,21 @@ export type SpotId =
   | 'park'
   | 'playground'
   | 'school'
-  | 'boutique';
+  | 'boutique'
+  | 'farm'
+  | 'music'
+  | 'pool'
+  | 'icecream'
+  | 'library'
+  | 'zoo'
+  | 'bakery'
+  | 'cinema'
+  | 'castle'
+  | 'firestation'
+  | 'hospital'
+  | 'postoffice'
+  | 'house1'
+  | 'house2';
 
 export interface Save {
   coins: number;
@@ -24,6 +39,8 @@ export interface Save {
   squishies: string[];
   owned: string[]; // kupione rzeczy
   wearing: Record<string, string>; // miejsce -> id rzeczy
+  bag: GameId[]; // gry, które jeszcze nie były w tej rundzie
+  lastGame?: GameId;
 }
 
 const fresh = (): Save => ({
@@ -36,6 +53,7 @@ const fresh = (): Save => ({
   squishies: [],
   owned: [],
   wearing: {},
+  bag: [],
 });
 const key = (id: PlayerId) => `squishy-masters:${id}`;
 

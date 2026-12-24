@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { alive, backdrop, burst, popIn } from '../fx';
 import { play } from '../sound';
 import { session } from '../state';
 import { avatar } from '../texture';
@@ -21,11 +22,13 @@ export class RestaurantScene extends Phaser.Scene {
 
   create() {
     this.eating = false;
-    this.cameras.main.setBackgroundColor('#f3e8ff');
+    backdrop(this, 0xf3e8ff);
     const refresh = hud(this);
+    for (let x = 0; x < 1280; x += 80) this.add.rectangle(x + 40, 690, 80, 60, (x / 80) % 2 ? 0xffffff : 0xd9c2f5);
     closeButton(this);
     label(this, 890, 55, 'Pyszności', 48);
-    avatar(this, 240, 400, session.look(), 'full', 280, 420);
+    const girl = avatar(this, 240, 400, session.look(), 'full', 280, 420);
+    alive(this, girl, () => session.look(), 'full', 280, 420);
     panel(this, 240, 640, 420, 60, 0xc98b5a); // stolik
 
     MENU.forEach((meal, i) => {
@@ -39,6 +42,7 @@ export class RestaurantScene extends Phaser.Scene {
         session.save.coins -= meal.price;
         session.save.food = Math.min(100, session.save.food + meal.food);
         session.persist();
+        play('swoosh');
 
         const bite = this.add.image(x, y, meal.id).setDisplaySize(150, 150);
         this.tweens.add({
@@ -51,13 +55,16 @@ export class RestaurantScene extends Phaser.Scene {
             bite.destroy();
             this.eating = false;
             refresh();
-            play('good');
+            play('eat');
+            burst(this, 240, 320, 12, 140, ['p-heart']);
+            this.tweens.add({ targets: girl, angle: { from: -6, to: 6 }, duration: 140, yoyo: true, repeat: 2, onComplete: () => girl.setAngle(0) });
             say('Mniam, pyszne!');
             const yum = label(this, 240, 160, 'Mniam!', 56);
             this.tweens.add({ targets: yum, y: 120, alpha: 0, duration: 1100, onComplete: () => yum.destroy() });
           },
         });
       });
+      popIn(this, [card], 0);
       card.add(this.add.image(0, -35, meal.id).setDisplaySize(130, 130));
       card.add(label(this, 0, 50, meal.name, 30));
       if (meal.price) {
