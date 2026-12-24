@@ -31,6 +31,8 @@ const game = new Phaser.Game({
   width: 1280 * RES,
   height: 720 * RES,
   backgroundColor: '#ffd6e8',
+  // dźwięki robimy sami (src/sound.ts); drugi system dźwięku z silnika przycinał grę na iOS
+  audio: { noAudio: true },
   scale: { mode: Phaser.Scale.EXPAND, autoCenter: Phaser.Scale.CENTER_BOTH },
   scene: [
     BootScene,

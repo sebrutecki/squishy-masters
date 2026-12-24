@@ -11,15 +11,21 @@ export const audio = () => (ctx ??= new AudioContext());
 export function unlockAudio() {
   const { audioSession } = navigator as Navigator & { audioSession?: { type: string } };
   if (audioSession) audioSession.type = 'playback';
+  let awake = false;
   const wake = () => {
     if (!('AudioContext' in window)) return;
     ctx ??= new AudioContext();
     if (ctx.state === 'running') return;
     void ctx.resume();
+    if (awake) return;
+    awake = true;
+    // cicha pętla nie pozwala iOS usypiać głośnika; budzenie go przycinało grę
     const source = ctx.createBufferSource();
-    source.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+    source.buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    source.loop = true;
     source.connect(ctx.destination);
     source.start();
+    for (const name of Object.keys(SOUNDS) as SoundName[]) void render(name);
   };
   for (const type of ['touchend', 'pointerup', 'click']) document.addEventListener(type, wake, true);
 }
@@ -75,38 +81,63 @@ const SOUNDS = {
 
 export type SoundName = keyof typeof SOUNDS;
 
+// Każdy odgłos składamy raz do gotowej próbki; w grze tylko ją odpalamy (mniej pracy dla telefonu).
+const samples = new Map<SoundName, AudioBuffer>();
+const rendering = new Set<SoundName>();
+
+async function render(name: SoundName) {
+  if (samples.has(name) || rendering.has(name) || !('OfflineAudioContext' in window)) return;
+  rendering.add(name);
+  const tones = SOUNDS[name] as Tone[];
+  const rate = audio().sampleRate;
+  const length = Math.max(...tones.map(({ at = 0, len }) => at + len)) + 0.02;
+  const offline = new OfflineAudioContext(1, Math.ceil(rate * length), rate);
+
+  for (const { f, to, at = 0, len, wave = 'triangle', vol = 0.18 } of tones) {
+    const gain = offline.createGain();
+    gain.gain.setValueAtTime(vol, at);
+    gain.gain.exponentialRampToValueAtTime(0.001, at + len);
+    gain.connect(offline.destination);
+
+    if (wave === 'noise') {
+      const buffer = offline.createBuffer(1, Math.ceil(rate * len), rate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      const source = offline.createBufferSource();
+      const filter = offline.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(f, at);
+      if (to) filter.frequency.exponentialRampToValueAtTime(to, at + len);
+      source.buffer = buffer;
+      source.connect(filter).connect(gain);
+      source.start(at);
+      continue;
+    }
+    const osc = offline.createOscillator();
+    osc.type = wave;
+    osc.frequency.setValueAtTime(f, at);
+    if (to) osc.frequency.exponentialRampToValueAtTime(to, at + len);
+    osc.connect(gain);
+    osc.start(at);
+    osc.stop(at + len);
+  }
+  samples.set(name, await offline.startRendering());
+  rendering.delete(name);
+}
+
+function start(name: SoundName, pitch: number) {
+  const source = audio().createBufferSource();
+  source.buffer = samples.get(name)!;
+  source.playbackRate.value = pitch;
+  source.connect(audio().destination);
+  source.start();
+}
+
 /** pitch > 1 gra wyżej: przy rozciąganiu squishy. */
 export function play(name: SoundName, pitch = 1) {
   if (muted() || !('AudioContext' in window)) return;
   ctx = audio();
   if (ctx.state !== 'running') void ctx.resume();
-  for (const { f, to, at = 0, len, wave = 'triangle', vol = 0.18 } of SOUNDS[name] as Tone[]) {
-    const t = ctx.currentTime + at;
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(vol, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + len);
-    gain.connect(ctx.destination);
-
-    if (wave === 'noise') {
-      const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * len), ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-      const source = ctx.createBufferSource();
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(f * pitch, t);
-      if (to) filter.frequency.exponentialRampToValueAtTime(to * pitch, t + len);
-      source.buffer = buffer;
-      source.connect(filter).connect(gain);
-      source.start(t);
-      continue;
-    }
-    const osc = ctx.createOscillator();
-    osc.type = wave;
-    osc.frequency.setValueAtTime(f * pitch, t);
-    if (to) osc.frequency.exponentialRampToValueAtTime(to * pitch, t + len);
-    osc.connect(gain);
-    osc.start(t);
-    osc.stop(t + len);
-  }
+  if (samples.has(name)) start(name, pitch);
+  else void render(name).then(() => samples.has(name) && start(name, pitch));
 }
