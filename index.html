@@ -13,9 +13,8 @@
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: #ffd6e8; }
       body { touch-action: none; user-select: none; -webkit-user-select: none; }
-      /* ramka = widoczna część ekranu (rozmiar ustawia src/fit.ts), z marginesem na wycięcie i pasek na dole */
-      #frame { position: fixed; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box;
-        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+      /* ramka = widoczna część ekranu (rozmiar ustawia src/fit.ts); bez marginesów, bo zostawiały pasek na dole */
+      #frame { position: fixed; top: 0; left: 0; width: 100%; height: 100%; }
       #game { width: 100%; height: 100%; overflow: hidden; }
       #rotate { display: none; position: fixed; inset: 0; z-index: 10; background: #ffd6e8;
         flex-direction: column; align-items: center; justify-content: center;

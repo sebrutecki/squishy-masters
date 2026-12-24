@@ -4,7 +4,13 @@ const MALE = ['krzysztof', 'marek', 'adam', 'jacek', 'male'];
 const KEY = 'squishy-masters:voice';
 
 const supported = () => 'speechSynthesis' in window;
-if (supported()) speechSynthesis.getVoices(); // lista ładuje się z opóźnieniem
+
+// Na iOS samo pobranie listy głosów potrafi przyciąć grę, więc pamiętamy ją.
+let cache: SpeechSynthesisVoice[] = [];
+if (supported()) {
+  speechSynthesis.getVoices(); // lista ładuje się z opóźnieniem
+  speechSynthesis.addEventListener?.('voiceschanged', () => (cache = []));
+}
 
 function rank(v: SpeechSynthesisVoice) {
   const name = v.name.toLowerCase();
@@ -17,10 +23,13 @@ function rank(v: SpeechSynthesisVoice) {
 /** Polskie głosy z urządzenia, kobiece na początku. */
 export function polishVoices() {
   if (!supported()) return [];
-  return speechSynthesis
-    .getVoices()
-    .filter((v) => v.lang.toLowerCase().startsWith('pl'))
-    .sort((a, b) => rank(b) - rank(a));
+  if (!cache.length) {
+    cache = speechSynthesis
+      .getVoices()
+      .filter((v) => v.lang.toLowerCase().startsWith('pl'))
+      .sort((a, b) => rank(b) - rank(a));
+  }
+  return cache;
 }
 
 export function currentVoice(): SpeechSynthesisVoice | undefined {
@@ -46,9 +55,18 @@ export function nextVoice() {
   return next;
 }
 
+let waiting: number | undefined;
+
+/** Mówi dopiero po chwili: dotknięcie i animacja zdążą się narysować, zanim Safari zajmie się głosem. */
 export function speak(text: string) {
   if (!supported()) return;
-  speechSynthesis.cancel();
+  window.clearTimeout(waiting);
+  waiting = window.setTimeout(() => utter(text), 120);
+}
+
+function utter(text: string) {
+  // cancel() bywa na iOS powolny, więc tylko gdy coś jeszcze mówi
+  if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
   // polski syntezator czytałby "squishy" po literach
   const u = new SpeechSynthesisUtterance(text.replace(/squishy/gi, 'skłiszi'));
   const voice = currentVoice();
