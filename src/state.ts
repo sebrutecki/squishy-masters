@@ -1,5 +1,7 @@
 // Zapis postępów w przeglądarce, osobno dla każdej dziewczynki.
+import type { Look } from './art/avatar';
 import { PLAYERS, type PlayerId } from './config';
+import { ITEMS } from './items';
 
 export type SpotId =
   | 'home'
@@ -9,16 +11,32 @@ export type SpotId =
   | 'restaurant'
   | 'park'
   | 'playground'
-  | 'school';
+  | 'school'
+  | 'boutique';
 
 export interface Save {
   coins: number;
   energy: number;
+  food: number; // 100 = najedzona
   spot: SpotId; // gdzie stoi auto
   task: SpotId | null; // gdzie czeka zadanie
+  tasksDone: number;
+  squishies: string[];
+  owned: string[]; // kupione rzeczy
+  wearing: Record<string, string>; // miejsce -> id rzeczy
 }
 
-const fresh = (): Save => ({ coins: 0, energy: 100, spot: 'home', task: null });
+const fresh = (): Save => ({
+  coins: 0,
+  energy: 100,
+  food: 100,
+  spot: 'home',
+  task: null,
+  tasksDone: 0,
+  squishies: [],
+  owned: [],
+  wearing: {},
+});
 const key = (id: PlayerId) => `squishy-masters:${id}`;
 
 export const session = {
@@ -27,6 +45,13 @@ export const session = {
 
   get player() {
     return PLAYERS[this.id];
+  },
+
+  /** Aktualny wygląd: bazowy plus to, co założone. */
+  look(wearing?: Record<string, string>): Look {
+    const on = wearing ?? this.save.wearing;
+    const worn = ITEMS.filter((item) => on[item.slot] === item.id);
+    return Object.assign({}, this.player.look, ...worn.map((item) => item.patch));
   },
 
   load(id: PlayerId) {

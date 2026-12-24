@@ -14,6 +14,7 @@ const icons = {
   scissors: `<path d="M30 15 L65 68 M70 15 L35 68" ${s} fill="none"/>
     <circle cx="28" cy="76" r="12" fill="#ffd34d" ${s}/><circle cx="72" cy="76" r="12" fill="#ffd34d" ${s}/>`,
   gem: `<path d="M25 25 H75 L90 45 L50 85 L10 45 Z" fill="#7ee0e6" ${s}/><path d="M10 45 H90 M38 45 L50 85 L62 45" fill="none" ${s}/>`,
+  dress: `<path d="M36 15 H64 L60 35 L85 82 Q50 94 15 82 L40 35 Z" fill="#ff6fa5" ${s}/>`,
   cupcake: `<path d="M22 52 H78 L68 85 H32 Z" fill="#c98b5a" ${s}/>
     <path d="M18 52 C10 35 30 30 35 33 C35 12 65 12 65 33 C72 30 90 35 82 52 Z" fill="#ff9fd0" ${s}/>
     <circle cx="50" cy="16" r="8" fill="#ff4d6d" ${s}/>`,
@@ -43,6 +44,7 @@ export const WORLD = {
   hairdresser: buildingSvg('#fff1c9', '#f5a623', 'scissors'),
   jeweller: buildingSvg('#e6fbf7', '#3fc1b0', 'gem'),
   restaurant: buildingSvg('#f3e8ff', '#a678e2', 'cupcake'),
+  boutique: buildingSvg('#ffe0d6', '#e2675a', 'dress'),
   park: svg(
     240,
     180,
@@ -98,9 +100,6 @@ export const WORLD = {
      <rect x="800" y="120" width="400" height="400" rx="16" fill="#c98b5a" ${s}/>
      <rect x="822" y="142" width="356" height="356" rx="8" fill="#f4fbff" ${s}/>
      <path d="M822 260 H1178 M822 380 H1178" ${s}/>
-     ${[0, 1, 2]
-       .flatMap((row) => [0, 1, 2].map((col) => `<ellipse cx="${882 + col * 118}" cy="${222 + row * 119}" rx="36" ry="30" fill="#dfe6ee" stroke="#b7c3d0" stroke-width="4" stroke-dasharray="10 8"/>`))
-       .join('')}
      <rect x="100" y="370" width="60" height="230" rx="18" fill="#a96f4f" ${s}/>
      <rect x="130" y="470" width="470" height="110" rx="24" fill="#8fd3ff" ${s}/>
      <rect x="160" y="435" width="140" height="70" rx="30" fill="#fff" ${s}/>

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { muted, play } from './sound';
 import { session } from './state';
 
 export const FONT = 'ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", sans-serif';
@@ -6,7 +7,7 @@ export const INK = '#4a3350';
 
 /** Czyta polecenie na głos (tylko dla łatwiejszego poziomu). */
 export function say(text: string) {
-  if (!session.player.difficulty.readAloud || !('speechSynthesis' in window)) return;
+  if (muted() || !session.player.difficulty.readAloud || !('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'pl-PL';
@@ -20,7 +21,7 @@ export function label(scene: Phaser.Scene, x: number, y: number, text: string, s
     .setOrigin(0.5);
 }
 
-/** Zaokrąglona biała plakietka. */
+/** Zaokrąglona plakietka. */
 export function panel(scene: Phaser.Scene, x: number, y: number, w: number, h: number, fill = 0xffffff) {
   return scene.add
     .graphics()
@@ -39,26 +40,49 @@ export function toast(scene: Phaser.Scene, text: string) {
 }
 
 /** Duży przycisk z ikoną i/lub napisem. */
-export function button(scene: Phaser.Scene, x: number, y: number, w: number, h: number, onTap: () => void) {
-  const bg = panel(scene, 0, 0, w, h);
+export function button(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  onTap: () => void,
+  fill = 0xffffff,
+) {
+  const bg = panel(scene, 0, 0, w, h, fill);
   const box = scene.add.container(x, y, [bg]);
-  box.setSize(w, h).setInteractive({ useHandCursor: true }).on('pointerdown', onTap);
+  box
+    .setSize(w, h)
+    .setInteractive({ useHandCursor: true })
+    .on('pointerdown', () => {
+      play('tap');
+      onTap();
+    });
   return box;
 }
 
-export function hud(scene: Phaser.Scene) {
-  panel(scene, 210, 48, 390, 72);
-  scene.add.image(52, 48, 'bolt').setDisplaySize(52, 52);
-  const bar = scene.add.graphics();
-  panel(scene, 530, 48, 190, 72);
-  scene.add.image(475, 48, 'coin').setDisplaySize(52, 52);
-  const coins = label(scene, 560, 48, '', 36);
+/** Przycisk zamknięcia w prawym górnym rogu: wraca do miasta. */
+export function closeButton(scene: Phaser.Scene) {
+  button(scene, 1225, 48, 80, 72, () => scene.scene.start('city')).add(label(scene, 0, 0, '✕', 44));
+}
 
+export function hud(scene: Phaser.Scene) {
+  panel(scene, 180, 50, 330, 80);
+  scene.add.image(44, 32, 'bolt').setDisplaySize(34, 34);
+  scene.add.image(44, 68, 'cupcake').setDisplaySize(34, 34);
+  const bars = scene.add.graphics();
+  panel(scene, 455, 50, 180, 80);
+  scene.add.image(405, 50, 'coin').setDisplaySize(52, 52);
+  const coins = label(scene, 490, 50, '', 36);
+
+  const bar = (y: number, value: number, color: number) => {
+    bars.fillStyle(0xeadfea).fillRoundedRect(70, y - 13, 252, 26, 13);
+    if (value > 0) bars.fillStyle(value > 30 ? color : 0xff9f43).fillRoundedRect(70, y - 13, Math.max(26, 2.52 * value), 26, 13);
+  };
   const refresh = () => {
-    const e = session.save.energy;
-    bar.clear();
-    bar.fillStyle(0xeadfea).fillRoundedRect(90, 30, 290, 36, 18);
-    if (e > 0) bar.fillStyle(e > 30 ? 0x6fd66f : 0xff9f43).fillRoundedRect(90, 30, Math.max(36, 2.9 * e), 36, 18);
+    bars.clear();
+    bar(32, session.save.energy, 0x6fd66f);
+    bar(68, session.save.food, 0xff8fc0);
     coins.setText(String(session.save.coins));
   };
   refresh();

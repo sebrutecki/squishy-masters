@@ -1,29 +1,19 @@
 import Phaser from 'phaser';
-import { avatarSvg } from '../art/avatar';
-import { SQUISHIES } from '../art/squishy';
+import { EXTRAS } from '../art/extras';
+import { SQUISHY_LIST } from '../art/squishy';
 import { WORLD } from '../art/world';
-import { PLAYERS } from '../config';
+import { addSvg } from '../texture';
 
-/** Zamienia wszystkie rysunki SVG na tekstury. */
+/** Zamienia rysunki SVG na tekstury. */
 export class BootScene extends Phaser.Scene {
   constructor() {
     super('boot');
   }
 
   async create() {
-    const art: Record<string, string> = { ...WORLD, ...SQUISHIES };
-    for (const [id, p] of Object.entries(PLAYERS)) {
-      art[`avatar-${id}`] = avatarSvg(p.look);
-      art[`head-${id}`] = avatarSvg(p.look, 'head');
-    }
-    await Promise.all(
-      Object.entries(art).map(async ([key, svg]) => {
-        const img = new Image();
-        img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-        await img.decode();
-        this.textures.addImage(key, img);
-      }),
-    );
+    const art: Record<string, string> = { ...WORLD, ...EXTRAS };
+    for (const q of SQUISHY_LIST) art[q.id] = q.svg;
+    await Promise.all(Object.entries(art).map(([key, svg]) => addSvg(this.textures, key, svg)));
     this.scene.start('select');
   }
 }

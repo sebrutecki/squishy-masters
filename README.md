@@ -17,9 +17,10 @@ npm run dev
 ## Gdzie co zmieniać
 
 - `src/config.ts`: trudność i wygląd awatarów
-- `src/art/`: rysunki (SVG pisane w kodzie)
+- `src/items.ts`: rzeczy i ceny u fryzjera, w butiku i u jubilera
+- `src/art/`: rysunki (SVG pisane w kodzie), w `squishy.ts` także ceny squishy
 - `src/scenes/`: ekrany gry
 
-## Dalsze etapy
+## Na ekranie głównym
 
-Sklepy i ubieranie, gablota na squishy, głód i restauracja, kolejne minigry, dźwięki, ikona na ekranie (PWA).
+Otwórz grę w przeglądarce na tablecie lub telefonie i wybierz „Dodaj do ekranu głównego”.

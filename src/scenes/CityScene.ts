@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
+import { play } from '../sound';
 import { session, type SpotId } from '../state';
+import { avatar } from '../texture';
 import { button, hud, label, panel, say, toast } from '../ui';
 
 const ROAD_Y = 430;
@@ -9,11 +11,13 @@ interface Spot {
   name: string;
   x: number;
   y: number; // środek rysunku
+  w: number;
+  h: number;
   stopY: number; // gdzie parkuje auto
 }
 
-const top = (id: SpotId, name: string, x: number): Spot => ({ id, name, x, y: 240, stopY: 365 });
-const bottom = (id: SpotId, name: string, x: number): Spot => ({ id, name, x, y: 605, stopY: 505 });
+const top = (id: SpotId, name: string, x: number): Spot => ({ id, name, x, y: 240, w: 200, h: 220, stopY: 365 });
+const bottom = (id: SpotId, name: string, x: number, w = 240): Spot => ({ id, name, x, y: 605, w, h: 180, stopY: 505 });
 
 const SPOTS: Spot[] = [
   top('home', 'Dom', 140),
@@ -21,17 +25,23 @@ const SPOTS: Spot[] = [
   top('hairdresser', 'Fryzjer', 640),
   top('jeweller', 'Jubiler', 890),
   top('restaurant', 'Pyszności', 1140),
-  bottom('park', 'Park', 250),
-  bottom('playground', 'Plac zabaw', 640),
-  bottom('school', 'Szkoła', 1030),
+  bottom('park', 'Park', 165),
+  bottom('playground', 'Plac zabaw', 480),
+  bottom('school', 'Szkoła', 800),
+  bottom('boutique', 'Butik', 1115, 170),
 ];
 
-const TASK_SPOTS: SpotId[] = ['park', 'playground', 'school'];
+// gdzie pojawiają się zadania i jaka to minigra
+const GAMES: Partial<Record<SpotId, { scene: string; prompt: string }>> = {
+  park: { scene: 'poop', prompt: 'Posprzątaj po piesku!' },
+  playground: { scene: 'dodge', prompt: 'Omijaj przeszkody!' },
+  school: { scene: 'memory', prompt: 'Znajdź takie same obrazki!' },
+};
+
 const spotById = (id: SpotId) => SPOTS.find((s) => s.id === id)!;
 
 export class CityScene extends Phaser.Scene {
   private car!: Phaser.GameObjects.Container;
-  private marker?: Phaser.GameObjects.Image;
   private driving = false;
 
   constructor() {
@@ -40,15 +50,12 @@ export class CityScene extends Phaser.Scene {
 
   create() {
     this.driving = false;
-    this.marker = undefined;
     this.cameras.main.setBackgroundColor('#a8e08a');
     this.drawRoad();
 
     for (const spot of SPOTS) {
-      const isTop = spot.y < ROAD_Y;
-      const img = this.add.image(spot.x, spot.y, spot.id);
-      img.setDisplaySize(isTop ? 200 : 240, isTop ? 220 : 180);
-      const nameY = isTop ? 112 : 698;
+      this.add.image(spot.x, spot.y, spot.id).setDisplaySize(spot.w, spot.h);
+      const nameY = spot.y < ROAD_Y ? 112 : 698;
       panel(this, spot.x, nameY, 190, 40);
       label(this, spot.x, nameY, spot.name, 26);
       this.add
@@ -58,7 +65,9 @@ export class CityScene extends Phaser.Scene {
     }
 
     const at = spotById(session.save.spot);
-    const head = this.add.image(-4, -34, `head-${session.id}`).setDisplaySize(90, 75);
+    const look = session.look();
+    const k = look.size ?? 1;
+    const head = avatar(this, -4, -36 + 41 * (1 - k), look, 'head', 90 * k, 83 * k);
     const body = this.add.image(0, 8, 'carBody').setDisplaySize(130, 65);
     this.car = this.add.container(at.x, at.stopY, [head, body]).setDepth(10);
 
@@ -86,7 +95,7 @@ export class CityScene extends Phaser.Scene {
   private planTask() {
     const [min, max] = session.player.difficulty.taskDelayMs;
     this.time.delayedCall(Phaser.Math.Between(min, max), () => {
-      const choices = TASK_SPOTS.filter((id) => id !== session.save.spot);
+      const choices = (Object.keys(GAMES) as SpotId[]).filter((id) => id !== session.save.spot);
       session.save.task = Phaser.Utils.Array.GetRandom(choices);
       session.persist();
       this.showTask(session.save.task, true);
@@ -95,13 +104,17 @@ export class CityScene extends Phaser.Scene {
 
   private showTask(id: SpotId, announce: boolean) {
     const spot = spotById(id);
-    this.marker = this.add.image(spot.x + 70, spot.y - 75, 'star').setDisplaySize(90, 90).setDepth(20);
-    this.tweens.add({ targets: this.marker, y: this.marker.y - 22, duration: 450, yoyo: true, repeat: -1 });
-    if (announce) toast(this, 'Nowe zadanie!');
+    const marker = this.add.image(spot.x + 70, spot.y - 75, 'star').setDisplaySize(90, 90).setDepth(20);
+    this.tweens.add({ targets: marker, y: marker.y - 22, duration: 450, yoyo: true, repeat: -1 });
+    if (announce) {
+      play('good');
+      toast(this, 'Nowe zadanie!');
+    }
   }
 
   private driveTo(spot: Spot) {
     if (this.driving) return;
+    play('tap');
     if (spot.id === session.save.spot) return this.arrive(spot);
     this.driving = true;
 
@@ -137,17 +150,26 @@ export class CityScene extends Phaser.Scene {
   }
 
   private arrive(spot: Spot) {
-    if (spot.id === 'home') return void this.scene.start('home');
-
-    if (session.save.task === spot.id) {
-      if (session.save.energy < session.player.difficulty.energyCost) {
-        return toast(this, 'Jestem śpiąca. Jedźmy do domu!');
-      }
-      say('Znajdź takie same obrazki!');
-      return void this.scene.start('memory');
+    switch (spot.id) {
+      case 'home':
+        return void this.scene.start('home');
+      case 'restaurant':
+        return void this.scene.start('restaurant');
+      case 'squishyShop':
+      case 'hairdresser':
+      case 'jeweller':
+      case 'boutique':
+        return void this.scene.start('shop', { shop: spot.id });
     }
 
-    if (TASK_SPOTS.includes(spot.id)) toast(this, 'Poczekaj na gwiazdkę!');
-    else toast(this, 'Wkrótce otwarcie!');
+    const game = GAMES[spot.id];
+    if (!game || session.save.task !== spot.id) return toast(this, 'Poczekaj na gwiazdkę!');
+
+    const { energyCost, foodCost } = session.player.difficulty;
+    if (session.save.energy < energyCost) return toast(this, 'Jestem śpiąca. Jedźmy do domu!');
+    if (session.save.food < foodCost) return toast(this, 'Jestem głodna. Chodźmy coś zjeść!');
+
+    say(game.prompt);
+    this.scene.start(game.scene);
   }
 }
