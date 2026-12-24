@@ -49,7 +49,7 @@ export interface Difficulty {
 const easy: Difficulty = {
   energyCost: 15,
   foodCost: 15,
-  reward: 15,
+  reward: 30,
   squishyEvery: 2,
   taskDelayMs: [5000, 5000],
   readAloud: true,
@@ -69,7 +69,7 @@ const easy: Difficulty = {
   simonStart: 2,
   simonGoal: 4,
   simonStepMs: 800,
-  bubbles: 8,
+  bubbles: 5,
   bubbleDrift: 12,
   scoops: 3,
   orders: 2,
@@ -77,15 +77,15 @@ const easy: Difficulty = {
   oddRounds: 4,
   oddItems: 8,
   oddSubtle: false,
-  countRounds: 4,
-  countMax: 7,
+  countRounds: 3,
+  countMax: 3,
   countMath: false,
 };
 
 const hard: Difficulty = {
   energyCost: 25,
   foodCost: 20,
-  reward: 15,
+  reward: 30,
   squishyEvery: 3,
   taskDelayMs: [5000, 5000],
   readAloud: false,
