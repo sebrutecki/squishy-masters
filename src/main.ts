@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { installAttack } from './attack';
+import { fitToScreen } from './fit';
 import { RES } from './res';
 import { unlockAudio } from './sound';
 import { AttackScene } from './scenes/AttackScene';
@@ -58,5 +59,6 @@ const game = new Phaser.Game({
 
 installAttack(game);
 unlockAudio();
+fitToScreen(game);
 
 if (import.meta.env.DEV) Object.assign(window, { game });

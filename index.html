@@ -13,7 +13,10 @@
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: #ffd6e8; }
       body { touch-action: none; user-select: none; -webkit-user-select: none; }
-      #game { width: 100vw; height: 100dvh; }
+      /* ramka = widoczna część ekranu (rozmiar ustawia src/fit.ts), z marginesem na wycięcie i pasek na dole */
+      #frame { position: fixed; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+      #game { width: 100%; height: 100%; overflow: hidden; }
       #rotate { display: none; position: fixed; inset: 0; z-index: 10; background: #ffd6e8;
         flex-direction: column; align-items: center; justify-content: center;
         font: bold 28px ui-rounded, "Trebuchet MS", sans-serif; color: #4a3350; }
@@ -22,7 +25,7 @@
     </style>
   </head>
   <body>
-    <div id="game"></div>
+    <div id="frame"><div id="game"></div></div>
     <div id="rotate"><span>📱🔄</span>Obróć ekran</div>
     <script type="module" src="/src/main.ts"></script>
   </body>
