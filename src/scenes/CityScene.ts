@@ -384,8 +384,8 @@ export class CityScene extends Phaser.Scene {
     if (!game || session.save.task !== spot.id) return this.ui.toast('Poczekaj na gwiazdkę!');
 
     const { energyCost, foodCost } = session.player.difficulty;
-    if (session.save.energy < energyCost) return this.ui.toast('Jestem śpiąca. Jedźmy do domu!');
-    if (session.save.food < foodCost) return this.ui.toast('Jestem głodna. Chodźmy coś zjeść!');
+    if (session.save.energy < energyCost) return this.ui.toast('Jestem śpiąca. Dotknij domku!');
+    if (session.save.food < foodCost) return this.ui.toast('Jestem głodna. Dotknij pizzy!');
 
     say(GAMES[game].prompt);
     this.scene.start(game);

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { session } from '../state';
-import { button, hud, label, toast } from '../ui';
+import { button, hud, label, say, toast } from '../ui';
+import type { SpotId } from '../state';
 import { spotById, type CityScene } from './CityScene';
 
 /** Przyciski i paski nad miastem (nie przesuwają się razem z mapą). */
@@ -9,6 +10,7 @@ export class CityUiScene extends Phaser.Scene {
   private pointer!: Phaser.GameObjects.Text;
   private mapText!: Phaser.GameObjects.Text;
   refresh = () => {};
+  private needs: { lacking: () => boolean; box: Phaser.GameObjects.Container; hand: Phaser.GameObjects.Text }[] = [];
 
   constructor() {
     super('cityui');
@@ -35,13 +37,37 @@ export class CityUiScene extends Phaser.Scene {
     this.pointer = label(this, 0, 34, '➤', 30);
     this.arrow.add(this.pointer);
     this.arrow.setVisible(false);
+
+    this.needs = [];
+    const tired = () => session.save.energy < session.player.difficulty.energyCost;
+    const hungry = () => session.save.food < session.player.difficulty.foodCost;
+    this.shortcut(90, '🏠', 'Dom', 'home', tired);
+    this.shortcut(245, '🍕', 'Jedzenie', 'restaurant', hungry);
+    if (tired() || hungry()) {
+      this.time.delayedCall(900, () => say(tired() ? 'Jestem śpiąca. Dotknij domku!' : 'Jestem głodna. Dotknij pizzy!'));
+    }
+  }
+
+  /** Duży przycisk "jedź tam"; gdy czegoś brakuje, pulsuje i pokazuje go rączka. */
+  private shortcut(x: number, icon: string, name: string, spot: SpotId, lacking: () => boolean) {
+    const box = button(this, x, 638, 140, 134, () => this.city.driveTo(spotById(spot)));
+    box.add([label(this, 0, -18, icon, 68).setPadding(8), label(this, 0, 42, name, 26)]);
+    const hand = label(this, x, 525, '👇', 64).setPadding(8).setVisible(false);
+    this.tweens.add({ targets: hand, y: 548, duration: 360, yoyo: true, repeat: -1 });
+    this.needs.push({ lacking, box, hand });
   }
 
   toast(text: string) {
     toast(this, text);
   }
 
-  update() {
+  update(time: number) {
+    for (const { lacking, box, hand } of this.needs) {
+      const on = lacking();
+      hand.setVisible(on);
+      if (on) box.setScale(1 + Math.abs(Math.sin(time / 260)) * 0.14);
+      else if (!this.tweens.isTweening(box)) box.setScale(1);
+    }
     const mapLabel = this.city.mapOpen ? '🚗 Wróć' : '🗺️ Mapa';
     if (this.mapText.text !== mapLabel) this.mapText.setText(mapLabel);
 
@@ -53,7 +79,8 @@ export class CityUiScene extends Phaser.Scene {
     if (!hidden || !spot) return;
     const sx = ((spot.x - view.x) / view.width) * 1280;
     const sy = ((spot.y - view.y) / view.height) * 720;
-    this.arrow.setPosition(Phaser.Math.Clamp(sx, 75, 1205), Phaser.Math.Clamp(sy, 165, 650));
+    const ax = Phaser.Math.Clamp(sx, 75, 1205);
+    this.arrow.setPosition(ax, Phaser.Math.Clamp(sy, 165, ax < 390 ? 420 : 650));
     this.pointer.setRotation(Math.atan2(sy - this.arrow.y, sx - this.arrow.x));
   }
 }

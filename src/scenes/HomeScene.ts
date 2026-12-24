@@ -34,6 +34,13 @@ export class HomeScene extends Phaser.Scene {
     const hint = this.add.container(365, 390, [panel(this, 0, 0, 200, 72), label(this, 0, 0, '💤 Śpij', 44)]);
     this.tweens.add({ targets: hint, scale: 1.12, duration: 600, yoyo: true, repeat: -1 });
 
+    // gdy brakuje energii, rączka pokazuje łóżko
+    if (session.save.energy < session.player.difficulty.energyCost) {
+      const hand = label(this, 365, 300, '👇', 80).setPadding(8);
+      this.tweens.add({ targets: hand, y: 325, duration: 360, yoyo: true, repeat: -1 });
+      this.events.once('sleep-start', () => hand.destroy());
+    }
+
     this.add
       .zone(365, 500, 520, 240)
       .setInteractive({ useHandCursor: true })
@@ -79,6 +86,7 @@ export class HomeScene extends Phaser.Scene {
   private sleep(girl: Phaser.GameObjects.Image, refresh: () => void) {
     if (this.sleeping) return;
     this.sleeping = true;
+    this.events.emit('sleep-start');
     say('Dobranoc!');
     this.life.stop();
     play('snore');
