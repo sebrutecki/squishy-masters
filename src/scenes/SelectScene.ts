@@ -1,12 +1,13 @@
 import Phaser from 'phaser';
 import { PLAYERS, type PlayerId } from '../config';
 import { alive, backdrop, popIn, sunburst } from '../fx';
+import { installed, toggleFullscreen } from '../fullscreen';
 import { hires } from '../res';
 import { muted, play, toggleMuted } from '../sound';
 import { currentVoice, nextVoice, speak } from '../voice';
 import { session } from '../state';
 import { avatar } from '../texture';
-import { button, label, say } from '../ui';
+import { button, label, panel, say } from '../ui';
 import { today } from './PackScene';
 
 export class SelectScene extends Phaser.Scene {
@@ -83,5 +84,30 @@ export class SelectScene extends Phaser.Scene {
     });
     const icon = label(this, 0, 0, sound(), 40);
     mute.add(icon);
+
+    if (installed()) return;
+    const full = button(this, 1105, 660, 90, 80, () => {});
+    full.add(label(this, 0, 0, '⛶', 48));
+    // przeglądarka pozwala na pełny ekran dopiero po puszczeniu palca
+    full.on('pointerup', () => {
+      if (!toggleFullscreen()) this.homeScreenHelp();
+    });
+  }
+
+  /** iPhone nie ma przycisku pełnego ekranu: pokazujemy, jak dodać ikonę. */
+  private homeScreenHelp() {
+    const shade = this.add.rectangle(640, 360, 1280, 720, 0x4a3350, 0.6).setInteractive();
+    const box = this.add.container(640, 360, [
+      panel(this, 0, 0, 900, 440),
+      label(this, 0, -150, 'Pełny ekran na iPhonie', 48),
+      label(this, 0, -60, '1. W Safari dotknij „Udostępnij” ⬆️', 34),
+      label(this, 0, 0, '2. Wybierz „Do ekranu początkowego”', 34),
+      label(this, 0, 60, '3. Uruchom grę z nowej ikony', 34),
+      label(this, 0, 150, 'Dotknij, żeby zamknąć', 28),
+    ]);
+    shade.once('pointerup', () => {
+      shade.destroy();
+      box.destroy();
+    });
   }
 }

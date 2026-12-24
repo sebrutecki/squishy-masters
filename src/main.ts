@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { installAttack } from './attack';
 import { RES } from './res';
+import { unlockAudio } from './sound';
 import { AttackScene } from './scenes/AttackScene';
 import { BubbleScene } from './scenes/BubbleScene';
 import { CabinetScene } from './scenes/CabinetScene';
@@ -56,5 +57,6 @@ const game = new Phaser.Game({
 });
 
 installAttack(game);
+unlockAudio();
 
 if (import.meta.env.DEV) Object.assign(window, { game });

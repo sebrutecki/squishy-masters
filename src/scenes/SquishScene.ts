@@ -11,7 +11,7 @@ const ART = 560; // rozmiar rysunku
 const PAD = 130; // zapas wokół na rozciąganie
 const SIZE = ART + PAD * 2;
 const N = 10; // gęstość siatki
-const SHOWN = 700; // rozmiar płótna na ekranie
+const SHOWN = 700; // rozmiar pola zabawy na ekranie
 const CX = 640;
 const CY = 360;
 const HATS = ['', '👑', '🎩', '🎀', '🕶️', '🌸', '🧢'];
@@ -43,10 +43,9 @@ export class SquishScene extends Phaser.Scene {
   private id = '';
   private verts: Vertex[] = [];
   private grabs = new Map<number, Grab>();
-  private canvas!: Phaser.Textures.CanvasTexture;
-  private toy!: Phaser.GameObjects.Image;
-  private source?: HTMLCanvasElement;
-  private skins: HTMLCanvasElement[] = []; // zwykły i mrugający, z przebraniem
+  private toy?: Phaser.GameObjects.Mesh2D; // siatka rysowana przez kartę graficzną
+  private source?: string; // tekstura, którą teraz widać
+  private skins: string[] = []; // zwykły i mrugający, z przebraniem
   private hat = 0;
   private faceY = 66;
   private pose = { x: 0, y: 0, angle: 0, sx: 1, sy: 1 };
@@ -67,6 +66,7 @@ export class SquishScene extends Phaser.Scene {
     hires(this);
     this.grabs.clear();
     this.source = undefined;
+    this.toy = undefined;
     this.moving = true;
     this.skins = [];
     this.hat = 0;
@@ -127,9 +127,6 @@ export class SquishScene extends Phaser.Scene {
       for (let i = 0; i <= N; i++) this.verts.push({ x: (i * ART) / N, y: (j * ART) / N, ox: 0, oy: 0, vx: 0, vy: 0 });
     }
 
-    if (this.textures.exists('squish-canvas')) this.textures.remove('squish-canvas');
-    this.canvas = this.textures.createCanvas('squish-canvas', SIZE, SIZE)!;
-    this.toy = this.add.image(CX, CY, 'squish-canvas').setDisplaySize(SHOWN, SHOWN);
     void this.loadFaces(q.svg, q.wink);
 
     this.input.addPointer(3);
@@ -159,12 +156,17 @@ export class SquishScene extends Phaser.Scene {
   private paintSkins() {
     const hat = HATS[this.hat];
     const winking = this.source === this.skins[1] && !!this.source;
-    this.skins = this.faces.map((face) => {
+    this.skins = this.faces.map((face, n) => {
       const c = document.createElement('canvas');
       c.width = c.height = ART;
       const ctx = c.getContext('2d')!;
       ctx.drawImage(face, 0, 0, ART, ART);
-      if (!hat) return c;
+      const key = `skin-${n}-${this.id}-${this.hat}`;
+      const keep = () => {
+        if (!this.textures.exists(key)) this.textures.addCanvas(key, c);
+        return key;
+      };
+      if (!hat) return keep();
       const glasses = hat === '🕶️';
       const size = glasses ? 250 : 170;
       const y = glasses ? (this.faceY * ART) / 120 : Math.max(88, this.topOf(ctx) + 12);
@@ -172,10 +174,26 @@ export class SquishScene extends Phaser.Scene {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(hat, ART / 2, y);
-      return c;
+      return keep();
     });
     this.source = this.skins[winking ? 1 : 0];
+    if (!this.toy) this.toy = this.mesh(this.source);
     this.moving = true;
+  }
+
+  /** Siatka N×N trójkątów; każdy wierzchołek pamięta swoje miejsce na rysunku. */
+  private mesh(key: string) {
+    const points: number[] = [];
+    const triangles: number[] = [];
+    for (const v of this.verts) points.push(v.x - ART / 2, v.y - ART / 2, v.x / ART, v.y / ART);
+    for (let j = 0; j < N; j++) {
+      for (let i = 0; i < N; i++) {
+        const a = j * (N + 1) + i;
+        const c = a + N + 1;
+        triangles.push(a, a + 1, c, 0, c + 1, c, a + 1, 0);
+      }
+    }
+    return this.add.mesh2d(CX, CY, key, points, triangles, true);
   }
 
   /** Pierwszy wiersz rysunku przy środku: czubek głowy. */
@@ -452,12 +470,14 @@ export class SquishScene extends Phaser.Scene {
     const breath = this.grabs.size ? 0 : Math.sin(time / 420) * 0.015;
     const base = SHOWN / SIZE;
     const { x, y, angle, sx, sy } = this.pose;
+    if (!this.toy || !this.source) return;
+    if (this.toy.texture.key !== this.source) this.toy.setTexture(this.source);
     this.toy
       .setPosition(CX + x, CY + y)
       .setAngle(angle)
       .setScale(base * (1 - breath) * sx, base * (1 + breath) * sy);
 
-    if (!this.source || !(this.moving || this.grabs.size)) return;
+    if (!(this.moving || this.grabs.size)) return;
     const held = this.grabs.size > 0;
     for (const g of this.grabs.values()) g.held += delta;
     const stiffness = held ? 0.24 : 0.11;
@@ -488,47 +508,10 @@ export class SquishScene extends Phaser.Scene {
   }
 
   private draw() {
-    const ctx = this.canvas.getContext();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, SIZE, SIZE);
-    const at = (i: number, j: number) => this.verts[j * (N + 1) + i];
-    for (let j = 0; j < N; j++) {
-      for (let i = 0; i < N; i++) {
-        this.triangle(ctx, at(i, j), at(i + 1, j), at(i, j + 1));
-        this.triangle(ctx, at(i + 1, j + 1), at(i, j + 1), at(i + 1, j));
-      }
-    }
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    this.canvas.refresh();
-  }
-
-  /** Rysuje jeden trójkąt rysunku rozciągnięty do nowych wierzchołków. */
-  private triangle(ctx: CanvasRenderingContext2D, a: Vertex, b: Vertex, c: Vertex) {
-    const u = [a, b, c].map((p) => p.x + p.ox + PAD);
-    const w = [a, b, c].map((p) => p.y + p.oy + PAD);
-    const den = a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y);
-    const solve = (p: number[]) => [
-      (p[0] * (b.y - c.y) + p[1] * (c.y - a.y) + p[2] * (a.y - b.y)) / den,
-      (p[0] * (c.x - b.x) + p[1] * (a.x - c.x) + p[2] * (b.x - a.x)) / den,
-      (p[0] * (b.x * c.y - c.x * b.y) + p[1] * (c.x * a.y - a.x * c.y) + p[2] * (a.x * b.y - b.x * a.y)) / den,
-    ];
-    const [m11, m21, dx] = solve(u);
-    const [m12, m22, dy] = solve(w);
-    const mx = (u[0] + u[1] + u[2]) / 3;
-    const my = (w[0] + w[1] + w[2]) / 3;
-
-    ctx.save();
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.beginPath();
-    for (let i = 0; i < 3; i++) {
-      // minimalnie większy trójkąt zakrywa szwy
-      const len = Math.hypot(u[i] - mx, w[i] - my) || 1;
-      ctx.lineTo(u[i] + ((u[i] - mx) / len) * 1.2, w[i] + ((w[i] - my) / len) * 1.2);
-    }
-    ctx.closePath();
-    ctx.clip();
-    ctx.setTransform(m11, m12, m21, m22, dx, dy);
-    ctx.drawImage(this.source!, 0, 0, ART, ART);
-    ctx.restore();
+    const points = this.toy!.vertices;
+    this.verts.forEach((v, i) => {
+      points[i * 4] = v.x + v.ox - ART / 2;
+      points[i * 4 + 1] = v.y + v.oy - ART / 2;
+    });
   }
 }

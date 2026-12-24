@@ -1,6 +1,33 @@
 // Dźwięki generowane w przeglądarce, bez plików.
 let ctx: AudioContext | undefined;
 
+/**
+ * iOS włącza dźwięk i lektora dopiero po puszczeniu palca (nie w chwili dotknięcia),
+ * a przy wyciszonym telefonie milczy, dopóki nie poprosimy o tryb odtwarzania.
+ */
+export function unlockAudio() {
+  const { audioSession } = navigator as Navigator & { audioSession?: { type: string } };
+  if (audioSession) audioSession.type = 'playback';
+  let spoke = false;
+  const wake = () => {
+    if (!spoke && 'speechSynthesis' in window) {
+      spoke = true;
+      const silence = new SpeechSynthesisUtterance(' ');
+      silence.volume = 0;
+      speechSynthesis.speak(silence);
+    }
+    if (!('AudioContext' in window)) return;
+    ctx ??= new AudioContext();
+    if (ctx.state === 'running') return;
+    void ctx.resume();
+    const source = ctx.createBufferSource();
+    source.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+    source.connect(ctx.destination);
+    source.start();
+  };
+  for (const type of ['touchend', 'pointerup', 'click']) document.addEventListener(type, wake, true);
+}
+
 export const muted = () => {
   try {
     return localStorage.getItem('squishy-masters:muted') === '1';
