@@ -40,7 +40,7 @@ export class AttackScene extends Phaser.Scene {
   }
 
   create() {
-    const easy = session.player.difficulty.readAloud;
+    const easy = session.player.difficulty.easy;
     this.walkers = [];
     this.boss = undefined;
     this.total = this.toSpawn = easy ? 12 : 22;
@@ -72,7 +72,7 @@ export class AttackScene extends Phaser.Scene {
     const pool = SQUISHY_LIST.filter((q) => owned.includes(q.id) || Math.random() < 0.15).map((q) => q.id);
     const id = Phaser.Utils.Array.GetRandom(pool.length > 3 ? pool : SQUISHY_LIST.map((q) => q.id)) as string;
     this.toSpawn--;
-    this.walkers.push(this.walker(id, session.player.difficulty.readAloud ? 160 : 130));
+    this.walkers.push(this.walker(id, session.player.difficulty.easy ? 160 : 130));
   }
 
   /** Nowy squishy wchodzi zza losowej krawędzi. */
@@ -106,7 +106,7 @@ export class AttackScene extends Phaser.Scene {
 
   /** Na koniec przychodzi wielki squishy, który potrzebuje wielu przytulasów. */
   private bringBoss() {
-    this.bossHits = session.player.difficulty.readAloud ? 5 : 10;
+    this.bossHits = session.player.difficulty.easy ? 5 : 10;
     this.boss = this.walker('sq-goldstar', 330);
     this.boss.toy.setDepth(800);
     play('boing', 0.6);
@@ -159,7 +159,7 @@ export class AttackScene extends Phaser.Scene {
       if (!this.resume.includes(key)) this.resume.push(key);
     }
 
-    const speed = ((session.player.difficulty.readAloud ? 90 : 165) * delta) / 1000;
+    const speed = ((session.player.difficulty.easy ? 90 : 165) * delta) / 1000;
     const all = this.boss ? [...this.walkers, this.boss] : this.walkers;
     for (const w of all) {
       const dx = CX - w.x;

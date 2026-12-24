@@ -38,6 +38,25 @@ export class SelectScene extends Phaser.Scene {
       alive(this, girl, () => look, 'full', 240, 360);
       popIn(this, [card], 0);
       card.add(label(this, 0, 185, PLAYERS[id].name, 48));
+
+      // lektor: osobno dla każdej dziewczynki, przełącznik w rogu karty
+      const state = () => (session.narrator ? '🗣️✔' : '🗣️✖');
+      const toggle = button(this, 390 + i * 500 + 120, 255, 104, 70, () => {
+        session.load(id);
+        session.save.narrator = !session.narrator;
+        session.persist();
+        text.setText(state());
+        paint();
+        if (session.narrator) say('Będę ci czytać!');
+      });
+      const paint = () => {
+        const bg = toggle.first as Phaser.GameObjects.Graphics;
+        bg.clear().fillStyle(session.narrator ? 0xc8f7b0 : 0xeeeeee).fillRoundedRect(-52, -35, 104, 70, 24);
+        bg.lineStyle(5, 0x4a3350).strokeRoundedRect(-52, -35, 104, 70, 24);
+      };
+      const text = label(this, 0, 0, state(), 32);
+      toggle.add(text);
+      paint();
     });
 
     ['sq-cat', 'sq-berry', 'sq-cloud'].forEach((key, i) => {

@@ -7,9 +7,9 @@ import { session } from './state';
 export const FONT = 'ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", sans-serif';
 export const INK = '#4a3350';
 
-/** Czyta polecenie na głos (tylko dla łatwiejszego poziomu). */
+/** Czyta polecenie na głos, jeśli dziewczynka ma włączonego lektora. */
 export function say(text: string) {
-  if (muted() || !session.player.difficulty.readAloud) return;
+  if (muted() || !session.narrator) return;
   speak(text);
 }
 
@@ -64,6 +64,13 @@ export function button(
 /** Przycisk zamknięcia w prawym górnym rogu: wraca do miasta. */
 export function closeButton(scene: Phaser.Scene) {
   button(scene, 1225, 48, 80, 72, () => scene.scene.start('city')).add(label(scene, 0, 0, '✕', 44));
+}
+
+/** Pomija zadanie w trakcie gry: bez nagrody i bez straty energii. */
+export function skipButton(scene: Phaser.Scene) {
+  button(scene, 1075, 48, 190, 72, () => scene.scene.start('city', { skip: true })).add(
+    label(scene, 0, 0, '⏭️ Inne', 32).setPadding(6),
+  );
 }
 
 export function hud(scene: Phaser.Scene, overlay = false) {

@@ -64,7 +64,7 @@ export class CityScene extends Phaser.Scene {
     return this.scene.get('cityui') as CityUiScene;
   }
 
-  create() {
+  create(data?: { skip?: boolean }) {
     this.driving = false;
     this.mapOpen = false;
     this.marker = undefined;
@@ -112,7 +112,9 @@ export class CityScene extends Phaser.Scene {
     this.scene.launch('cityui');
     this.events.once('shutdown', () => this.scene.stop('cityui'));
 
-    if (session.save.task) this.showTask(session.save.task);
+    // gra pominięta w trakcie: od razu losujemy inną (napis czeka na przyciski nad miastem)
+    if (data?.skip) this.time.delayedCall(300, () => this.newTask());
+    else if (session.save.task) this.showTask(session.save.task);
     else this.planTask();
   }
 
@@ -193,6 +195,11 @@ export class CityScene extends Phaser.Scene {
   private planTask() {
     const [min, max] = session.player.difficulty.taskDelayMs;
     this.time.delayedCall(Phaser.Math.Between(min, max), () => this.newTask());
+  }
+
+  /** Przycisk "Inne": od razu zmienia zadanie na inne. */
+  skipTask() {
+    if (!this.driving && session.save.task) this.newTask();
   }
 
   private newTask() {

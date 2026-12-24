@@ -4,7 +4,7 @@ import { backdrop, burst, popIn, shout } from '../fx';
 import { finishTask } from '../reward';
 import { play } from '../sound';
 import { session } from '../state';
-import { closeButton, hud } from '../ui';
+import { closeButton, hud, skipButton } from '../ui';
 
 interface Card {
   face: string;
@@ -32,6 +32,7 @@ export class MemoryScene extends Phaser.Scene {
     backdrop(this, 0xcfefff);
     this.refreshHud = hud(this);
     closeButton(this);
+    skipButton(this);
 
     const keys = Phaser.Utils.Array.Shuffle(SQUISHY_LIST.map((q) => q.id)).slice(0, pairs);
     const faces = Phaser.Utils.Array.Shuffle([...keys, ...keys]);

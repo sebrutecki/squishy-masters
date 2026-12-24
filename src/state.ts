@@ -41,6 +41,7 @@ export interface Save {
   wearing: Record<string, string>; // miejsce -> id rzeczy
   bag: GameId[]; // gry, które jeszcze nie były w tej rundzie
   lastGame?: GameId;
+  narrator?: boolean; // lektor włączony/wyłączony; brak = domyślnie z config.ts
   favorite?: string; // ulubiony squishy: jeździ w autku i siedzi w pokoju
   room: Record<string, string>; // wystrój pokoju: miejsce -> id
   giftDay?: string; // dzień ostatniego prezentu
@@ -85,6 +86,10 @@ export const session = {
     } catch {
       this.save = fresh();
     }
+  },
+
+  get narrator() {
+    return this.save.narrator ?? this.player.difficulty.readAloud;
   },
 
   persist() {

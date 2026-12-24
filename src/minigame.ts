@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { burst, praise, shout } from './fx';
 import { finishTask } from './reward';
 import { play } from './sound';
-import { closeButton, hud, label, panel } from './ui';
+import { closeButton, hud, label, panel, skipButton } from './ui';
 
 /** Wspólna rama minigier: tło, paski, przycisk wyjścia, licznik i nagroda. */
 export abstract class MiniGame extends Phaser.Scene {
@@ -30,6 +30,7 @@ export abstract class MiniGame extends Phaser.Scene {
     }
     this.refreshHud = hud(this);
     closeButton(this);
+    skipButton(this);
     panel(this, 800, 50, 250, 80);
     label(this, 735, 50, icon, 44);
     this.counter = label(this, 850, 50, `0/${goal}`, 40);

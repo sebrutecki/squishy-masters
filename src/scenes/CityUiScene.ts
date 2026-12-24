@@ -9,6 +9,7 @@ export class CityUiScene extends Phaser.Scene {
   private arrow!: Phaser.GameObjects.Container;
   private pointer!: Phaser.GameObjects.Text;
   private mapText!: Phaser.GameObjects.Text;
+  private skip!: Phaser.GameObjects.Container;
   refresh = () => {};
   private needs: { lacking: () => boolean; box: Phaser.GameObjects.Container; hand: Phaser.GameObjects.Text }[] = [];
 
@@ -28,6 +29,9 @@ export class CityUiScene extends Phaser.Scene {
     const map = button(this, 1070, 48, 190, 72, () => this.city.toggleMap());
     this.mapText = label(this, 0, 0, '🗺️ Mapa', 32);
     map.add(this.mapText);
+
+    this.skip = button(this, 750, 48, 210, 72, () => this.city.skipTask());
+    this.skip.add(label(this, 0, 0, '⏭️ Inne', 32).setPadding(6));
 
     // strzałka do zadania, które jest poza ekranem
     this.arrow = button(this, 0, 0, 120, 110, () => {
@@ -72,6 +76,7 @@ export class CityUiScene extends Phaser.Scene {
     if (this.mapText.text !== mapLabel) this.mapText.setText(mapLabel);
 
     const task = session.save.task;
+    this.skip.setVisible(!!task);
     const view = this.city.cameras.main.worldView;
     const spot = task ? spotById(task) : undefined;
     const hidden = !!spot && !this.city.mapOpen && view.width > 0 && !Phaser.Geom.Rectangle.Contains(view, spot.x, spot.y);

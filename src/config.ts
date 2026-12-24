@@ -7,7 +7,8 @@ export interface Difficulty {
   reward: number; // ile monet daje zadanie
   squishyEvery: number; // co ile zadań dostaje się specjalne squishy
   taskDelayMs: [number, number]; // przerwa między zadaniami
-  readAloud: boolean; // czytanie poleceń na głos
+  easy: boolean; // łagodniejszy atak squishy
+  readAloud: boolean; // lektor na start (można przełączyć na ekranie wyboru)
 
   pairs: number; // memory: liczba par
   previewMs: number; // memory: ile czasu widać karty na początku
@@ -52,6 +53,7 @@ const easy: Difficulty = {
   reward: 30,
   squishyEvery: 2,
   taskDelayMs: [5000, 5000],
+  easy: true,
   readAloud: true,
   pairs: 4,
   previewMs: 2500,
@@ -88,6 +90,7 @@ const hard: Difficulty = {
   reward: 30,
   squishyEvery: 3,
   taskDelayMs: [5000, 5000],
+  easy: false,
   readAloud: false,
   pairs: 10,
   previewMs: 0,

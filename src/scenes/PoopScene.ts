@@ -3,7 +3,7 @@ import { burst, praise } from '../fx';
 import { finishTask } from '../reward';
 import { play } from '../sound';
 import { session } from '../state';
-import { closeButton, hud, label, panel } from '../ui';
+import { closeButton, hud, label, panel, skipButton } from '../ui';
 
 /** Sprzątanie po piesku: dotknij każdej kupy. Nie da się przegrać. */
 export class PoopScene extends Phaser.Scene {
@@ -23,6 +23,7 @@ export class PoopScene extends Phaser.Scene {
     for (const [x, y] of [[80, 190], [430, 140], [1090, 170], [1230, 330]]) this.add.image(x, y, 'appletree').setDisplaySize(120, 150);
     for (let i = 0; i < 26; i++) label(this, Phaser.Math.Between(20, 1260), Phaser.Math.Between(260, 700), i % 2 ? '🌼' : '🌱', 24);
     closeButton(this);
+    skipButton(this);
     panel(this, 800, 50, 240, 80);
     this.add.image(735, 50, 'poop').setDisplaySize(60, 60);
     this.counter = label(this, 840, 50, '', 40);

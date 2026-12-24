@@ -4,7 +4,7 @@ import { finishTask } from '../reward';
 import { play } from '../sound';
 import { session } from '../state';
 import { avatar } from '../texture';
-import { closeButton, hud, label, panel } from '../ui';
+import { closeButton, hud, label, panel, skipButton } from '../ui';
 
 const LANES = [300, 450, 600];
 const CAR_X = 230;
@@ -47,6 +47,7 @@ export class DodgeScene extends Phaser.Scene {
 
     this.refreshHud = hud(this);
     closeButton(this);
+    skipButton(this);
     panel(this, 800, 50, 240, 80);
     this.add.image(735, 50, 'star').setDisplaySize(56, 56);
     this.counter = label(this, 840, 50, `0/${session.player.difficulty.dodgeGoal}`, 40);
