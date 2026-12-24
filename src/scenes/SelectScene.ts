@@ -7,6 +7,7 @@ import { currentVoice, nextVoice, speak } from '../voice';
 import { session } from '../state';
 import { avatar } from '../texture';
 import { button, label, say } from '../ui';
+import { today } from './PackScene';
 
 export class SelectScene extends Phaser.Scene {
   constructor() {
@@ -25,7 +26,9 @@ export class SelectScene extends Phaser.Scene {
       const card = button(this, 390 + i * 500, 440, 360, 460, () => {
         session.load(id);
         say(`Cześć ${session.player.name}!`);
-        this.scene.start('city');
+        // pierwszy raz danego dnia czeka prezent
+        if (session.save.giftDay !== today()) this.scene.start('pack', { kind: 'gift', back: 'city' });
+        else this.scene.start('city');
       });
       // na kartach widać aktualne ubranie każdej z dziewczynek
       session.load(id);

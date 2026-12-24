@@ -41,6 +41,10 @@ export interface Save {
   wearing: Record<string, string>; // miejsce -> id rzeczy
   bag: GameId[]; // gry, które jeszcze nie były w tej rundzie
   lastGame?: GameId;
+  favorite?: string; // ulubiony squishy: jeździ w autku i siedzi w pokoju
+  room: Record<string, string>; // wystrój pokoju: miejsce -> id
+  giftDay?: string; // dzień ostatniego prezentu
+  streak: number; // ile dni z rzędu
 }
 
 const fresh = (): Save => ({
@@ -54,6 +58,8 @@ const fresh = (): Save => ({
   owned: [],
   wearing: {},
   bag: [],
+  room: {},
+  streak: 0,
 });
 const key = (id: PlayerId) => `squishy-masters:${id}`;
 

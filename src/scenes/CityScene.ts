@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { burst, popIn } from '../fx';
+import { burst, popIn, shout } from '../fx';
+import { SQUISHY_LIST } from '../art/squishy';
 import { gameAt, GAMES, nextGame } from '../games';
 import { hires, RES } from '../res';
 import { play } from '../sound';
@@ -8,6 +9,7 @@ import { avatar } from '../texture';
 import { label, panel, say } from '../ui';
 import type { CityUiScene } from './CityUiScene';
 
+const TASK_CHANGE_MS = 30000;
 export const CITY_W = 2560;
 export const CITY_H = 1650;
 const ROADS = [450, 1250];
@@ -50,6 +52,8 @@ export class CityScene extends Phaser.Scene {
   private driving = false;
   mapOpen = false;
   private art = new Map<SpotId, Phaser.GameObjects.Image>();
+  private glow?: Phaser.GameObjects.Arc;
+  private rotation?: Phaser.Time.TimerEvent;
   private rider: Phaser.GameObjects.GameObject[] = [];
 
   constructor() {
@@ -93,6 +97,15 @@ export class CityScene extends Phaser.Scene {
     const body = this.add.image(0, 8, 'carBody').setDisplaySize(130, 65);
     this.car = this.add.container(at.x, at.stopY, [head, body]).setDepth(2000);
     this.rider = [head, body];
+    const favorite = session.save.favorite;
+    if (favorite) {
+      const buddy = this.add.image(-42, -24, favorite).setDisplaySize(54, 54);
+      this.car.addAt(buddy, 0);
+      this.rider.push(buddy);
+      this.tweens.add({ targets: buddy, angle: { from: -10, to: 10 }, duration: 700, yoyo: true, repeat: -1 });
+    }
+
+    for (let i = 0; i < 7; i++) this.spawnCritter(i * 120);
 
     hires(this);
     this.follow();
@@ -179,19 +192,37 @@ export class CityScene extends Phaser.Scene {
 
   private planTask() {
     const [min, max] = session.player.difficulty.taskDelayMs;
-    this.time.delayedCall(Phaser.Math.Between(min, max), () => {
-      const spot = GAMES[nextGame(session.save)].spot;
-      session.save.task = spot;
-      session.persist();
-      this.showTask(spot);
-      play('sparkle');
-      this.ui.toast(`Nowe zadanie: ${spotById(spot).name}!`);
+    this.time.delayedCall(Phaser.Math.Between(min, max), () => this.newTask());
+  }
+
+  private newTask() {
+    const save = session.save;
+    const old = save.task ? gameAt(save.task) : undefined;
+    const spot = GAMES[nextGame(save)].spot;
+    // pominięta gra wraca na koniec kolejki
+    if (old && !save.bag.includes(old)) save.bag.push(old);
+    save.task = spot;
+    session.persist();
+    this.showTask(spot);
+    play('sparkle');
+    this.ui.toast(`Nowe zadanie: ${spotById(spot).name}!`);
+  }
+
+  /** Gdy przez pół minuty nic się nie dzieje, zadanie zmienia się na inne. */
+  private rotateLater(ms = TASK_CHANGE_MS) {
+    this.rotation?.remove();
+    this.rotation = this.time.delayedCall(ms, () => {
+      if (this.driving) return this.rotateLater(3000);
+      this.newTask();
     });
   }
 
   private showTask(id: SpotId) {
     const spot = spotById(id);
-    const glow = this.add.circle(spot.x + 90, spot.y - 103, 60, 0xfff3a8, 0.7).setDepth(3090);
+    this.marker?.destroy();
+    this.glow?.destroy();
+    this.rotateLater();
+    const glow = (this.glow = this.add.circle(spot.x + 90, spot.y - 103, 60, 0xfff3a8, 0.7).setDepth(3090));
     this.tweens.add({ targets: glow, scale: 1.7, alpha: 0, duration: 900, repeat: -1 });
     this.marker = this.add.image(spot.x + 90, spot.y - 90, 'star').setDisplaySize(110, 110).setDepth(3100);
     popIn(this, [this.marker], 0);
@@ -254,6 +285,53 @@ export class CityScene extends Phaser.Scene {
           this.arrive(spot);
         });
       },
+    });
+  }
+
+  /** Mały squishy skacze po trawie. Dotknięty daje monetę i ucieka. */
+  private spawnCritter(delay: number) {
+    this.time.delayedCall(delay, () => {
+      const id = Phaser.Utils.Array.GetRandom(SQUISHY_LIST).id;
+      const x = Phaser.Math.Between(120, CITY_W - 120);
+      const y = Phaser.Utils.Array.GetRandom([545, 590, 860, 1140, 1360, 1545]);
+      const critter = this.add.image(x, y, id).setDisplaySize(84, 84).setDepth(2500);
+      const { scaleX, scaleY } = critter;
+      critter.setInteractive({ useHandCursor: true });
+      const walk = this.tweens.add({ targets: critter, x: x + Phaser.Math.Between(-160, 160), duration: 2600, yoyo: true, repeat: -1 });
+      const hop = this.tweens.add({
+        targets: critter,
+        y: y - 30,
+        scaleX: scaleX * 0.9,
+        scaleY: scaleY * 1.12,
+        duration: 320,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Quad.out',
+      });
+      critter.once('pointerdown', () => {
+        walk.stop();
+        hop.stop();
+        critter.disableInteractive();
+        session.save.coins++;
+        session.persist();
+        this.ui.refresh();
+        play('squeak', 0.9 + Math.random() * 0.6);
+        play('coin');
+        burst(this, critter.x, critter.y, 14, 120, ['p-heart', 'p-star']);
+        shout(this, critter.x, critter.y - 50, '+1', 48);
+        this.tweens.add({
+          targets: critter,
+          y: critter.y - 220,
+          angle: 720,
+          scale: 0,
+          duration: 700,
+          ease: 'Cubic.in',
+          onComplete: () => {
+            critter.destroy();
+            this.spawnCritter(20000);
+          },
+        });
+      });
     });
   }
 

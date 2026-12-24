@@ -6,6 +6,7 @@ import { play } from '../sound';
 import { session } from '../state';
 import { avatar, dressUp } from '../texture';
 import { button, closeButton, hud, label, say, toast } from '../ui';
+import { missing, PACKS } from './PackScene';
 
 interface Ware {
   id: string;
@@ -44,10 +45,11 @@ export class ShopScene extends Phaser.Scene {
     label(this, 890, 55, TITLES[this.shop], 48);
 
     const isSquishy = this.shop === 'squishyShop';
-    if (isSquishy) this.preview = this.add.image(200, 340, 'sq-blob').setVisible(false);
+    if (isSquishy) this.preview = this.add.image(200, 240, 'sq-blob').setVisible(false);
     else this.preview = avatar(this, 200, 340, session.look(), 'full', 260, 390);
 
-    this.buy = button(this, 200, 630, 280, 96, () => this.purchase(), 0xc8f7b0);
+    this.buy = button(this, 200, isSquishy ? 410 : 630, 280, isSquishy ? 80 : 96, () => this.purchase(), 0xc8f7b0);
+    if (isSquishy) this.drawPacks();
     this.buyText = label(this, 0, 0, '', 40);
     this.buy.add(this.buyText).setVisible(false);
 
@@ -67,6 +69,25 @@ export class ShopScene extends Phaser.Scene {
       );
     }
     say(isSquishy ? 'Wybierz squishy!' : 'Co chcesz przymierzyć?');
+  }
+
+  /** Przyciski paczek z niespodzianką. */
+  private drawPacks() {
+    (Object.keys(PACKS) as (keyof typeof PACKS)[]).forEach((kind, i) => {
+      const { price, name } = PACKS[kind];
+      const box = button(this, 200, 525 + i * 125, 340, 112, () => {
+        if (!missing().length) return toast(this, 'Masz już wszystkie squishy!');
+        if (session.save.coins < price) return toast(this, 'Potrzebujesz więcej monet!');
+        session.save.coins -= price;
+        session.persist();
+        this.scene.start('pack', { kind, back: 'shop', backData: { shop: this.shop } });
+      }, kind === 'gold' ? 0xffe27a : 0xe5d1ff);
+      const gift = this.add.image(-112, 0, 'sq-gift').setDisplaySize(90, 90);
+      if (kind === 'gold') gift.setTint(0xffd34d);
+      box.add([gift, label(this, 48, -22, name.replace(' niespodzianka', ' 🎁'), 30)]);
+      box.add([this.add.image(20, 24, 'coin').setDisplaySize(34, 34), label(this, 70, 24, String(price), 32)]);
+      this.tweens.add({ targets: gift, angle: { from: -10, to: 10 }, duration: 500 + i * 120, yoyo: true, repeat: -1 });
+    });
   }
 
   private refreshHud = () => {};
@@ -129,7 +150,7 @@ export class ShopScene extends Phaser.Scene {
     } else {
       this.selected = ware;
       if (item) dressUp(this.preview, session.look({ ...session.save.wearing, [item.slot]: item.id }), 'full', 260, 390);
-      else this.preview.setTexture(ware.id).setDisplaySize(260, 260).setVisible(true);
+      else this.preview.setTexture(ware.id).setDisplaySize(230, 230).setVisible(true);
     }
     this.buy.setVisible(!!this.selected && !this.has(this.selected));
     this.buyText.setText(`Kup ✔  ${ware.price}`);
@@ -160,6 +181,6 @@ export class ShopScene extends Phaser.Scene {
     burst(this, 200, 340, 22, 230);
     say(ware.item ? 'Ale ładnie wyglądasz!' : 'Nowe squishy w gablocie!');
     if (!ware.item) say(`Masz nowe squishy: ${SQUISHY_LIST.find((q) => q.id === ware.id)!.name}!`);
-    this.tweens.add({ targets: this.preview, y: 310, duration: 160, yoyo: true, repeat: 2 });
+    this.tweens.add({ targets: this.preview, y: this.preview.y - 30, duration: 160, yoyo: true, repeat: 2 });
   }
 }

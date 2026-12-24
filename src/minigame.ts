@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
-import { burst } from './fx';
+import { burst, praise, shout } from './fx';
 import { finishTask } from './reward';
+import { play } from './sound';
 import { closeButton, hud, label, panel } from './ui';
 
 /** Wspólna rama minigier: tło, paski, przycisk wyjścia, licznik i nagroda. */
@@ -8,6 +9,7 @@ export abstract class MiniGame extends Phaser.Scene {
   protected done = 0;
   protected goal = 1;
   protected finished = false;
+  private streak = 0; // trafienia z rzędu
   private counter!: Phaser.GameObjects.Text;
   private refreshHud = () => {};
 
@@ -15,6 +17,7 @@ export abstract class MiniGame extends Phaser.Scene {
     this.done = 0;
     this.goal = goal;
     this.finished = false;
+    this.streak = 0;
     const g = this.add.graphics();
     g.fillGradientStyle(sky, sky, 0xffffff, 0xffffff, 1).fillRect(0, 0, 1280, 520);
     g.fillStyle(land).fillEllipse(260, 640, 900, 320).fillEllipse(1060, 660, 900, 300).fillRect(0, 520, 1280, 200);
@@ -40,7 +43,12 @@ export abstract class MiniGame extends Phaser.Scene {
     if (delta > 0) {
       const at = this.scoreAt();
       burst(this, at.x, at.y, 12, 110);
+      shout(this, at.x, at.y - 40, `+${delta}`);
+      play('coin', 1 + Math.min(this.streak, 10) * 0.07); // seria gra coraz wyżej
+      if (this.done < this.goal) praise(this, ++this.streak);
     } else if (delta < 0) {
+      this.streak = 0;
+      this.cameras.main.shake(220, 0.01);
       this.cameras.main.flash(180, 255, 120, 120);
     }
     if (this.done >= this.goal) {

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import { SQUISHY_LIST } from '../art/squishy';
-import { backdrop, burst, popIn } from '../fx';
+import { backdrop, burst, popIn, shout } from '../fx';
 import { finishTask } from '../reward';
 import { play } from '../sound';
 import { session } from '../state';
@@ -98,6 +98,7 @@ export class MemoryScene extends Phaser.Scene {
     this.time.delayedCall(350, () => {
       this.tweens.add({ targets: [a.box, b.box], scale: 1.14, angle: 6, duration: 160, yoyo: true });
       for (const card of [a, b]) burst(this, card.box.x, card.box.y, 9, 100);
+      shout(this, (a.box.x + b.box.x) / 2, (a.box.y + b.box.y) / 2, Phaser.Utils.Array.GetRandom(['Para!', 'Super!', 'Brawo!']));
       play('good');
       this.locked = false;
       if (++this.found === session.player.difficulty.pairs) {

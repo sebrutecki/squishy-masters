@@ -20,6 +20,9 @@ npm run dev
 - `src/items.ts`: rzeczy i ceny u fryzjera, w butiku i u jubilera
 - `src/art/`: rysunki (SVG pisane w kodzie), w `squishy.ts` także ceny squishy
 - `src/games.ts`: lista minigier i ich rotacja
+- `src/attack.ts`: atak squishy (co ile minut: `ATTACK_EVERY_MS`)
+- `src/art/room.ts`: rzeczy do urządzania pokoju i ich ceny
+- `src/scenes/PackScene.ts`: paczki niespodzianki (`PACKS`) i codzienny prezent
 - `src/voice.ts`, `src/sound.ts`, `src/fx.ts`: głos, odgłosy i efekty
 - `src/scenes/`: ekrany gry
 

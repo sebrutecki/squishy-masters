@@ -157,23 +157,4 @@ export const WORLD = {
   people: svg(60, 60, `<circle cx="22" cy="20" r="10" fill="#9fd8ff" ${s}/><circle cx="42" cy="22" r="9" fill="#ff9fd0" ${s}/><path d="M6 52 Q8 33 22 33 Q36 33 38 52 Z" fill="#9fd8ff" ${s}/><path d="M30 52 Q30 36 43 36 Q55 36 55 52 Z" fill="#ff9fd0" ${s}/>`, 2),
   cardBack: svg(150, 180, `${grad('back', '#c39bf5', '#8a58cf')}<rect x="4" y="4" width="142" height="172" rx="22" fill="url(#back)" ${s}/><rect x="16" y="16" width="118" height="148" rx="14" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="8 8" opacity="0.6"/><path d="M75 52 L86 79 L115 81 L93 100 L100 128 L75 113 L50 128 L57 100 L35 81 L64 79 Z" fill="#ffd34d" ${s}/>`, 1.5),
   cardFront: svg(150, 180, `${grad('face', '#ffffff', '#f3ecff')}<rect x="4" y="4" width="142" height="172" rx="22" fill="url(#face)" ${s}/>`, 1.5),
-  room: svg(
-    1280,
-    720,
-    `${grad('wp', '#ffd9ea', '#fff0f7')}${grad('sky', '#8fd3ff', '#e8f8ff')}<rect width="1280" height="720" fill="url(#wp)"/>
-     <g fill="#ffc2dc">${Array.from({ length: 60 }, (_, i) => `<circle cx="${40 + (i % 12) * 112 + (Math.floor(i / 12) % 2) * 56}" cy="${40 + Math.floor(i / 12) * 100}" r="7"/>`).join('')}</g>
-     <rect y="520" width="1280" height="200" fill="#e3b58a"/><rect y="520" width="1280" height="14" fill="#fff" ${thin}/>
-     <path d="M0 590 H1280 M0 660 H1280 M220 534 V590 M700 590 V660 M1040 660 V720 M420 660 V720 M900 534 V590" stroke="#c98b5a" stroke-width="4"/>
-     <ellipse cx="660" cy="650" rx="230" ry="55" fill="#c39bf5" ${s}/><ellipse cx="660" cy="650" rx="170" ry="38" fill="none" stroke="#fff" stroke-width="7"/>
-     <rect x="90" y="130" width="230" height="180" rx="14" fill="url(#sky)" ${s}/>${emoji('☀️', 275, 170, 46)}${emoji('☁️', 150, 260, 50)}<path d="M205 130 V310 M90 220 H320" ${s}/>
-     <path d="M70 120 Q130 200 80 320 H60 V120 Z M340 120 Q280 200 330 320 H350 V120 Z" fill="#ff8fc0" ${s}/>
-     <rect x="420" y="150" width="190" height="140" rx="10" fill="#fff" ${s}/>${emoji('🌈', 515, 222, 92)}
-     <rect x="800" y="120" width="400" height="400" rx="16" fill="#c98b5a" ${s}/>
-     <rect x="822" y="142" width="356" height="356" rx="8" fill="#f4fbff" ${s}/><path d="M822 260 H1178 M822 380 H1178" ${s}/>
-     <rect x="100" y="370" width="60" height="230" rx="18" fill="#a96f4f" ${s}/>
-     <rect x="130" y="470" width="470" height="110" rx="24" fill="#8fd3ff" ${s}/>
-     <rect x="160" y="435" width="140" height="70" rx="30" fill="#fff" ${s}/>
-     <path d="M330 468 H575 Q600 470 600 500 V560 H330 Z" fill="#ff9fd0" ${s}/>${emoji('🧸', 250, 440, 70)}
-     <path d="M160 580 V620 M565 580 V620" stroke="${INK}" stroke-width="18" stroke-linecap="round"/>${emoji('🪴', 750, 500, 90)}`,
-  ),
 };

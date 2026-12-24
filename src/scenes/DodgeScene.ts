@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { burst } from '../fx';
+import { burst, praise } from '../fx';
 import { finishTask } from '../reward';
 import { play } from '../sound';
 import { session } from '../state';
@@ -99,6 +99,7 @@ export class DodgeScene extends Phaser.Scene {
         o.done = true;
         play('pop', 1.4);
         burst(this, CAR_X, this.car.y - 40, 7, 90);
+        praise(this, this.passed + 1);
         this.passed++;
       }
       this.counter.setText(`${this.passed}/${dodgeGoal}`);

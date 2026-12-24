@@ -317,6 +317,7 @@ const toy = (id: string, name: string, price: number | 'task', shape: keyof type
   price,
   svg: squishySvg(shape, color),
   wink: squishySvg(shape, color, true), // odmiana z mrugnięciem do gry "znajdź inne"
+  faceY: (shapes[shape] as Shape).faceY ?? 66, // gdzie są oczy (do okularów i karmienia)
 });
 
 /** price = cena w sklepie; 'task' = tylko nagroda za zadania. Kolejność = miejsce w gablocie. */

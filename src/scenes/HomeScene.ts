@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { showRoom } from '../art/room';
 import { SQUISHY_LIST } from '../art/squishy';
 import { alive, burst } from '../fx';
 import { play } from '../sound';
@@ -16,16 +17,21 @@ export class HomeScene extends Phaser.Scene {
 
   create() {
     this.sleeping = false;
-    this.add.image(640, 360, 'room').setDisplaySize(1280, 720);
+    showRoom(this.add.image(640, 360, '__DEFAULT').setVisible(false), session.save.room);
     this.drawCabinet();
     const girl = avatar(this, 690, 500, session.look(), 'full', 180, 270);
     this.life = alive(this, girl, () => session.look(), 'full', 180, 270);
     const refresh = hud(this);
+    this.drawFavorite();
+
+    const decor = button(this, 700, 50, 210, 80, () => !this.sleeping && this.scene.start('decor'), 0xfff3a8);
+    decor.add(label(this, 0, 0, '🛋️ Urządź', 34));
 
     const exit = button(this, 1150, 640, 200, 90, () => !this.sleeping && this.scene.start('city'));
     exit.add(label(this, 0, 0, 'Miasto ➜', 36));
 
-    const hint = label(this, 365, 390, '💤 Śpij', 44);
+    // plakietki, żeby napisy było widać na każdej ścianie
+    const hint = this.add.container(365, 390, [panel(this, 0, 0, 200, 72), label(this, 0, 0, '💤 Śpij', 44)]);
     this.tweens.add({ targets: hint, scale: 1.12, duration: 600, yoyo: true, repeat: -1 });
 
     this.add
@@ -36,8 +42,22 @@ export class HomeScene extends Phaser.Scene {
     if (session.save.energy < 50) say('Dotknij łóżka, żeby się wyspać.');
   }
 
+  /** Ulubiony squishy skacze obok; dotknięty zaczyna zabawę. */
+  private drawFavorite() {
+    const id = session.save.favorite;
+    if (!id) return;
+    const buddy = this.add.image(820, 575, id).setDisplaySize(130, 130);
+    this.tweens.add({ targets: buddy, y: 540, scaleX: buddy.scaleX * 0.92, scaleY: buddy.scaleY * 1.1, duration: 420, yoyo: true, repeat: -1, ease: 'Quad.out' });
+    buddy.setInteractive({ useHandCursor: true }).on('pointerdown', () => {
+      if (this.sleeping) return;
+      play('squeak');
+      this.scene.start('squish', { id });
+    });
+  }
+
   private drawCabinet() {
     const owned = SQUISHY_LIST.filter((q) => session.save.squishies.includes(q.id));
+    panel(this, 1000, 85, 360, 56);
     label(this, 1000, 85, `Moje Squishy ${owned.length}/${SQUISHY_LIST.length}`, 34);
     // ostatnio zdobyte na półkach; reszta po otwarciu gabloty
     session.save.squishies.slice(-12).forEach((id, i) => {
@@ -52,8 +72,8 @@ export class HomeScene extends Phaser.Scene {
         play('tap');
         this.scene.start('cabinet');
       });
-    panel(this, 1000, 545, 250, 56);
-    label(this, 1000, 545, '👆 Otwórz', 30);
+    panel(this, 1000, 515, 250, 56);
+    label(this, 1000, 515, '👆 Otwórz', 30);
   }
 
   private sleep(girl: Phaser.GameObjects.Image, refresh: () => void) {

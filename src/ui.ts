@@ -87,5 +87,7 @@ export function hud(scene: Phaser.Scene, overlay = false) {
     coins.setText(String(session.save.coins));
   };
   refresh();
+  scene.events.on('resume', refresh);
+  scene.events.once('shutdown', () => scene.events.off('resume', refresh));
   return refresh;
 }

@@ -1,6 +1,7 @@
 // Efekty: iskierki, konfetti, pojawianie się, promienie, "żywa" postać.
 import Phaser from 'phaser';
 import type { Look, Part } from './art/avatar';
+import { play } from './sound';
 import { dressUp } from './texture';
 
 const CONFETTI = [0xff6fa5, 0xffd34d, 0x6fd66f, 0x5bb8f5, 0xa678e2, 0xff9f43];
@@ -122,4 +123,34 @@ export function tapFx(scene: Phaser.Scene) {
     const ring = scene.add.circle(at.x, at.y, 18 * size).setStrokeStyle(5 * size, 0xffffff).setDepth(5000);
     scene.tweens.add({ targets: ring, scale: 2.6, alpha: 0, duration: 340, onComplete: () => ring.destroy() });
   });
+}
+
+const WORDS = ['Super!', 'Ekstra!', 'Brawo!', 'Wow!', 'Mega!', 'Hurra!'];
+
+/** Wyskakujący okrzyk, który odlatuje w górę. */
+export function shout(scene: Phaser.Scene, x: number, y: number, text: string, size = 58) {
+  const word = scene.add
+    .text(x, y, text, {
+      fontFamily: 'ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", sans-serif',
+      fontSize: `${size}px`,
+      fontStyle: 'bold',
+      color: Phaser.Utils.Array.GetRandom(['#ff5d8f', '#ff9f43', '#5bb8f5', '#7a4fd0', '#2fae5a']),
+      stroke: '#ffffff',
+      strokeThickness: 12,
+      resolution: 2,
+      padding: { x: 10, y: 10 },
+    })
+    .setOrigin(0.5)
+    .setDepth(600)
+    .setScale(0);
+  scene.tweens.add({ targets: word, scale: 1, angle: Phaser.Math.Between(-12, 12), duration: 260, ease: 'Back.out' });
+  scene.tweens.add({ targets: word, y: y - 110, alpha: 0, delay: 550, duration: 450, onComplete: () => word.destroy() });
+}
+
+/** Co trzecie trafienie z rzędu: głośniejsza pochwała. */
+export function praise(scene: Phaser.Scene, streak: number) {
+  if (streak < 1 || streak % 3) return;
+  shout(scene, 640, 330, Phaser.Utils.Array.GetRandom(WORDS), 96);
+  burst(scene, 640, 330, 20, 300);
+  play('sparkle');
 }

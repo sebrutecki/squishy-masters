@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { burst } from '../fx';
+import { burst, praise } from '../fx';
 import { finishTask } from '../reward';
 import { play } from '../sound';
 import { session } from '../state';
@@ -77,6 +77,7 @@ export class PoopScene extends Phaser.Scene {
       remove();
       play('pop');
       burst(this, x, y, 10, 90);
+      praise(this, this.collected + 1);
       const spark = this.add.image(x, y, 'sparkle').setDisplaySize(90, 90);
       this.tweens.add({ targets: spark, alpha: 0, angle: 90, duration: 450, onComplete: () => spark.destroy() });
       this.collected++;

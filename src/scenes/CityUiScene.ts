@@ -8,6 +8,7 @@ export class CityUiScene extends Phaser.Scene {
   private arrow!: Phaser.GameObjects.Container;
   private pointer!: Phaser.GameObjects.Text;
   private mapText!: Phaser.GameObjects.Text;
+  refresh = () => {};
 
   constructor() {
     super('cityui');
@@ -18,7 +19,7 @@ export class CityUiScene extends Phaser.Scene {
   }
 
   create() {
-    hud(this, true);
+    this.refresh = hud(this, true);
     button(this, 1225, 48, 80, 72, () => this.city.scene.start('select')).add(
       this.add.image(0, 0, 'people').setDisplaySize(56, 56),
     );

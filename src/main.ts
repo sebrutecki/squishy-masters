@@ -1,12 +1,16 @@
 import Phaser from 'phaser';
+import { installAttack } from './attack';
 import { RES } from './res';
+import { AttackScene } from './scenes/AttackScene';
 import { BubbleScene } from './scenes/BubbleScene';
 import { CabinetScene } from './scenes/CabinetScene';
 import { CatchScene } from './scenes/CatchScene';
 import { CityUiScene } from './scenes/CityUiScene';
 import { CountScene } from './scenes/CountScene';
+import { DecorScene } from './scenes/DecorScene';
 import { IceCreamScene } from './scenes/IceCreamScene';
 import { OddScene } from './scenes/OddScene';
+import { PackScene } from './scenes/PackScene';
 import { SimonScene } from './scenes/SimonScene';
 import { SquishScene } from './scenes/SquishScene';
 import { BootScene } from './scenes/BootScene';
@@ -31,8 +35,10 @@ const game = new Phaser.Game({
     SelectScene,
     CityScene,
     HomeScene,
+    DecorScene,
     CabinetScene,
     SquishScene,
+    PackScene,
     ShopScene,
     RestaurantScene,
     MemoryScene,
@@ -45,7 +51,10 @@ const game = new Phaser.Game({
     OddScene,
     CountScene,
     CityUiScene, // na końcu: rysuje się nad miastem
+    AttackScene, // nad wszystkim
   ],
 });
+
+installAttack(game);
 
 if (import.meta.env.DEV) Object.assign(window, { game });
