@@ -5,18 +5,18 @@ import { INK, s, shine, thin } from './svg';
 export interface Look {
   skin: string;
   size?: number; // wzrost: 1 = starsza, mniej = młodsza
-  hair: 'ponytail' | 'pigtails' | 'bob' | 'long' | 'buns' | 'curly' | 'braids' | 'pixie' | 'sidebraid' | 'topbun' | 'wavy';
+  hair: 'ponytail' | 'pigtails' | 'bob' | 'long' | 'buns' | 'curly' | 'braids' | 'pixie' | 'sidebraid' | 'topbun' | 'wavy' | 'highpony' | 'princesshair' | 'afro';
   hairColor: string;
-  outfitStyle: 'dress' | 'pants' | 'stripes' | 'skirt' | 'overalls' | 'princess' | 'tutu' | 'hoodie' | 'hearts';
+  outfitStyle: 'dress' | 'pants' | 'stripes' | 'skirt' | 'overalls' | 'princess' | 'tutu' | 'hoodie' | 'hearts' | 'stars' | 'mermaid' | 'flowers' | 'sailor';
   outfit: string;
   shoes: string;
-  shoeStyle?: 'boots' | 'sneakers' | 'skates' | 'glitter';
-  glasses?: 'round' | 'heart' | 'sun' | 'star' | 'cat' | 'flower';
-  necklace?: 'pearls' | 'pendant' | 'beads' | 'star';
+  shoeStyle?: 'boots' | 'sneakers' | 'skates' | 'glitter' | 'bunny' | 'sandals';
+  glasses?: 'round' | 'heart' | 'sun' | 'star' | 'cat' | 'flower' | 'rainbow' | 'butterfly' | 'swim';
+  necklace?: 'pearls' | 'pendant' | 'beads' | 'star' | 'heart' | 'shell';
   earrings?: string;
   earStyle?: 'star' | 'heart';
   bracelet?: string;
-  topper?: 'crown' | 'bow' | 'flower' | 'tiara' | 'catEars' | 'bunnyEars' | 'santa' | 'party';
+  topper?: 'crown' | 'bow' | 'flower' | 'tiara' | 'catEars' | 'bunnyEars' | 'santa' | 'party' | 'unicorn' | 'headphones' | 'wreath' | 'frog';
   blink?: boolean;
 }
 
@@ -49,6 +49,10 @@ const hairBack: Record<Look['hair'], (c: string) => string> = {
   pixie: (c) => `<path d="M40 110 C24 10 176 10 160 110 Q146 92 140 120 H60 Q54 92 40 110 Z" fill="${c}" ${s}/>`,
   sidebraid: (c) => `${braid(160, c)}${backCircle(c)}`,
   topbun: (c) => `<circle cx="100" cy="24" r="30" fill="${c}" ${s}/>${backCircle(c)}`,
+  highpony: (c) => `<path d="M104 30 C120 -16 196 0 188 80 C182 130 196 140 170 160 C150 120 168 60 116 44 Z" fill="${c}" ${s}/>${backCircle(c)}`,
+  princesshair: (c) =>
+    `<path d="M30 92 C28 4 172 4 170 92 L174 236 Q158 248 142 234 Q122 252 100 236 Q78 252 58 234 Q42 248 26 236 Z" fill="${c}" ${s}/>`,
+  afro: (c) => dots([[52, 56], [36, 88], [46, 122], [148, 56], [164, 88], [154, 122], [74, 30], [100, 22], [126, 30]], 30, c) + backCircle(c),
   wavy: (c) =>
     `<path d="M32 95 C28 5 172 5 168 95 Q190 125 170 150 Q192 180 168 212 Q150 224 132 208 L68 208 Q50 224 32 212 Q8 180 30 150 Q10 125 32 95 Z" fill="${c}" ${s}/>`,
   ponytail: (c) =>
@@ -80,6 +84,9 @@ const hairFront: Record<Look['hair'], (c: string) => string> = {
   sidebraid: sweep,
   topbun: (c) => `${fringe(c)}<path d="M80 42 Q100 52 120 42" fill="none" stroke="#ff6fa5" stroke-width="9" stroke-linecap="round"/>`,
   wavy: fringe,
+  highpony: (c) => `${sweep(c)}<circle cx="108" cy="30" r="10" fill="#5bb8f5" ${s}/>`,
+  princesshair: fringe,
+  afro: (c) => dots([[62, 52], [82, 42], [104, 40], [126, 44], [140, 56]], 19, c),
 };
 
 const jeans = `<path d="M74 200 H126 L130 262 H108 L100 222 L92 262 H70 Z" fill="#5a7bd8" ${s}/>`;
@@ -119,7 +126,24 @@ function outfit(look: Look): string {
       <path d="M75 148 H125 L134 210 H66 Z" fill="${c}" ${s}/>
       <path d="M100 190 C82 178 84 165 92 165 C98 165 100 170 100 172 C100 170 102 165 108 165 C116 165 118 178 100 190 Z" fill="#fff"/>`;
   }
+  if (look.outfitStyle === 'mermaid') {
+    return `<path d="M76 148 H124 L122 190 Q132 224 112 242 L136 268 Q116 262 100 272 Q84 262 64 268 L88 242 Q68 224 78 190 Z" fill="${c}" ${s}/>
+      <path d="M80 200 q10 10 20 0 q10 10 20 0 M82 218 q9 10 18 0 q9 10 18 0 M90 234 q10 8 20 0" fill="none" stroke="#fff" stroke-width="4"/>${star(100, 170, 9, '#ffd34d', thin)}`;
+  }
+  if (look.outfitStyle === 'sailor') {
+    return `<path d="M75 148 H125 L132 204 H68 Z" fill="#fff" ${s}/><path d="M69 198 H131 L148 238 Q100 250 52 238 Z" fill="${c}" ${s}/>
+      <path d="M76 148 L100 178 L124 148" fill="none" stroke="${c}" stroke-width="10"/><path d="M100 178 L90 194 M100 178 L110 194" stroke="#ff4d6d" stroke-width="7" stroke-linecap="round"/>`;
+  }
   const dress = `<path d="M75 148 H125 L152 238 Q100 254 48 238 Z" fill="${c}" ${s}/>`;
+  if (look.outfitStyle === 'stars') {
+    return `${dress}${star(100, 172, 10, '#fff6a8')}${star(76, 208, 9, '#fff6a8')}${star(124, 206, 9, '#fff6a8')}${star(98, 230, 9, '#fff6a8')}`;
+  }
+  if (look.outfitStyle === 'flowers') {
+    const bloom = (x: number, y: number) =>
+      [0, 72, 144, 216, 288].map((a) => `<circle cx="${x + 7 * Math.cos((a * Math.PI) / 180)}" cy="${y + 7 * Math.sin((a * Math.PI) / 180)}" r="5" fill="#fff"/>`).join('') +
+      `<circle cx="${x}" cy="${y}" r="4" fill="#ffd34d"/>`;
+    return `${dress}${bloom(98, 174)}${bloom(76, 214)}${bloom(122, 208)}${bloom(102, 234)}`;
+  }
   if (look.outfitStyle === 'stripes') {
     return `${dress}
       <path d="M70 165 H130" stroke="#ff6f91" stroke-width="10"/><path d="M64 184 H136" stroke="#ffd34d" stroke-width="10"/>
@@ -142,6 +166,12 @@ function shoe(look: Look, x: number): string {
   }
   if (look.shoeStyle === 'skates') {
     return `<path d="M${x - 14} 252 H${x + 12} V270 Q${x + 26} 272 ${x + 22} 284 H${x - 18} Z" fill="${c}" ${s}/><circle cx="${x - 10}" cy="290" r="6" fill="#ffd34d" ${thin}/><circle cx="${x + 12}" cy="290" r="6" fill="#ffd34d" ${thin}/>`;
+  }
+  if (look.shoeStyle === 'bunny') {
+    return `<ellipse cx="${x - 7}" cy="262" rx="6" ry="14" fill="${c}" ${thin}/><ellipse cx="${x + 9}" cy="262" rx="6" ry="14" fill="${c}" ${thin}/>${flat}<circle cx="${x - 6}" cy="277" r="2.5" fill="${INK}"/><circle cx="${x + 8}" cy="277" r="2.5" fill="${INK}"/><circle cx="${x + 1}" cy="283" r="3" fill="#ff8fc0"/>`;
+  }
+  if (look.shoeStyle === 'sandals') {
+    return `<ellipse cx="${x}" cy="284" rx="22" ry="8" fill="${c}" ${s}/><path d="M${x - 16} 282 Q${x} 262 ${x + 16} 282 M${x} 270 V284" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`;
   }
   if (look.shoeStyle === 'glitter') return `${flat}${star(x - 8, 276, 6, '#fff')}${star(x + 9, 280, 5, '#fff6a8')}`;
   return flat;
@@ -166,13 +196,19 @@ function body(look: Look): string {
         ? `<path d="M80 150 L100 172 L120 150" fill="none" stroke="#e8b12d" stroke-width="4"/>
            <path d="M100 186 C86 176 88 166 94 166 Q100 166 100 172 Q100 166 106 166 C112 166 114 176 100 186 Z" fill="#ff4d6d" ${thin}/>`
         : '';
+  const charm =
+    look.necklace === 'heart'
+      ? `<path d="M80 150 L100 174 L120 150" fill="none" stroke="#e8b12d" stroke-width="4"/>${heartAt(100, 180, 12, '#ff6fa5', thin)}`
+      : look.necklace === 'shell'
+        ? `<path d="M80 150 L100 172 L120 150" fill="none" stroke="#8fd3ff" stroke-width="4"/><path d="M100 170 L84 186 Q100 198 116 186 Z" fill="#ffc2d6" ${thin}/><path d="M100 170 L92 190 M100 170 V193 M100 170 L108 190" ${thin}/>`
+        : '';
   return `
     <path d="M82 230 V270 M118 230 V270" stroke="${INK}" stroke-width="24" stroke-linecap="round"/>
     <path d="M82 230 V268 M118 230 V268" stroke="${look.skin}" stroke-width="15" stroke-linecap="round"/>
     ${shoe(look, 78)}${shoe(look, 122)}
     <path d="M72 165 L45 205 M128 165 L155 205" stroke="${INK}" stroke-width="23" stroke-linecap="round"/>
     <path d="M72 165 L45 205 M128 165 L155 205" stroke="${look.skin}" stroke-width="14" stroke-linecap="round"/>
-    ${outfit(look)}${bracelet}${necklace}`;
+    ${outfit(look)}${bracelet}${necklace}${charm}`;
 }
 
 function face(look: Look): string {
@@ -197,6 +233,14 @@ function face(look: Look): string {
                     .map((x) => [0, 60, 120, 180, 240, 300].map((a) => `<circle cx="${x + 17 * Math.cos((a * Math.PI) / 180)}" cy="${101 + 17 * Math.sin((a * Math.PI) / 180)}" r="7" fill="#ff8fc0" ${thin}/>`).join('') + `<circle cx="${x}" cy="101" r="13" fill="#cfefff" fill-opacity="0.35" ${thin}/>`)
                     .join('')
                 : '';
+  const extraGlasses =
+    look.glasses === 'rainbow'
+      ? `${[80, 120].map((x, i) => `<circle cx="${x}" cy="100" r="18" fill="${i ? '#8fd3ff' : '#ff8fc0'}" fill-opacity="0.45" stroke="url(#rainbow)" stroke-width="7"/>`).join('')}<path d="M97 97 H103" ${thin}/>`
+      : look.glasses === 'butterfly'
+        ? `${[80, 120].map((x, i) => `<path d="M${x} 102 C${x + (i ? 34 : -34)} 74 ${x + (i ? 30 : -30)} 128 ${x} 108 C${x + (i ? -16 : 16)} 120 ${x + (i ? -18 : 18)} 84 ${x} 102 Z" fill="#c9a6f0" fill-opacity="0.55" ${thin}/>`).join('')}<path d="M94 100 H106" ${thin}/>`
+        : look.glasses === 'swim'
+          ? `<path d="M44 96 H156" stroke="#ff9f43" stroke-width="7"/>${[80, 120].map((x) => `<ellipse cx="${x}" cy="100" rx="19" ry="16" fill="#8fe8ff" fill-opacity="0.55" stroke="#ff9f43" stroke-width="6"/>`).join('')}`
+          : '';
   const earrings = look.earrings
     ? [46, 154]
         .map((x) =>
@@ -225,10 +269,26 @@ function face(look: Look): string {
     <ellipse cx="65" cy="120" rx="10" ry="7" fill="#ff7b9c" opacity="0.5"/>
     <ellipse cx="135" cy="120" rx="10" ry="7" fill="#ff7b9c" opacity="0.5"/>
     <path d="M87 124 Q100 142 113 124 Q100 130 87 124 Z" fill="#e8607a" ${thin}/>
-    ${glasses}${earrings}`;
+    ${glasses}${extraGlasses}${earrings}`;
 }
 
 function topper(look: Look): string {
+  if (look.topper === 'unicorn') {
+    return `<path d="M88 44 L100 -2 L112 44 Z" fill="#ffd34d" ${s}/><path d="M93 26 L107 22 M91 36 L109 32" ${thin}/><path d="M66 48 L58 18 L84 38 Z M134 48 L142 18 L116 38 Z" fill="#fff" ${s}/>`;
+  }
+  if (look.topper === 'headphones') {
+    return `<path d="M42 96 C36 10 164 10 158 96" fill="none" stroke="#5a4a68" stroke-width="11"/><rect x="30" y="78" width="24" height="44" rx="12" fill="#ff6fa5" ${s}/><rect x="146" y="78" width="24" height="44" rx="12" fill="#ff6fa5" ${s}/>`;
+  }
+  if (look.topper === 'wreath') {
+    return `<path d="M50 54 Q100 18 150 54" fill="none" stroke="#4f9e68" stroke-width="10" stroke-linecap="round"/>` +
+      [[52, 52, '#ff8fc0'], [72, 40, '#fff'], [100, 34, '#ffd34d'], [128, 40, '#c9a6f0'], [148, 52, '#ff6b7d']]
+        .map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="10" fill="${c}" ${thin}/><circle cx="${x}" cy="${y}" r="3" fill="#ffb02e"/>`)
+        .join('');
+  }
+  if (look.topper === 'frog') {
+    return `<path d="M50 54 C50 14 150 14 150 54 Q100 38 50 54 Z" fill="#8fe07a" ${s}/>` +
+      [72, 128].map((x) => `<circle cx="${x}" cy="22" r="14" fill="#8fe07a" ${s}/><circle cx="${x}" cy="22" r="6" fill="${INK}"/>`).join('');
+  }
   if (look.topper === 'tiara') {
     return `<path d="M62 48 Q100 20 138 48 L130 30 L116 38 L100 12 L84 38 L70 30 Z" fill="#fff" ${s}/><circle cx="100" cy="30" r="5" fill="#5bb8f5"/>`;
   }

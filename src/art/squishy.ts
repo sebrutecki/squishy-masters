@@ -291,10 +291,142 @@ const shapes = {
       <g ${thin}><circle cx="60" cy="68" r="5" fill="#ff4d6d"/><circle cx="60" cy="83" r="5" fill="#5cbf6b"/></g>`,
     faceY: 36,
   },
+  owl: {
+    body: path('M18 40 L20 12 L44 24 Q60 18 76 24 L100 12 L102 40 C118 116 2 116 18 40 Z'),
+    extra: `<circle cx="44" cy="56" r="17" fill="#fff" ${thin}/><circle cx="76" cy="56" r="17" fill="#fff" ${thin}/><path d="M52 72 L60 84 L68 72 Z" fill="#ffb02e" ${thin}/><path d="M46 92 q6 8 12 0 M62 92 q6 8 12 0" fill="none" ${thin}/>`,
+    faceY: 57,
+    noMouth: true,
+  },
+  fox: {
+    body: path('M12 46 L16 8 L44 30 Q60 24 76 30 L104 8 L108 46 Q112 92 60 112 Q8 92 12 46 Z'),
+    extra: `<path d="M14 66 Q36 70 60 96 Q84 70 106 66 Q98 98 60 112 Q22 98 14 66 Z" fill="#fff"/><ellipse cx="60" cy="80" rx="7" ry="5" fill="${INK}"/>`,
+    faceY: 60,
+  },
+  hamster: {
+    body: circle(60, 68, 43),
+    back: ears(26, 34, 14),
+    extra: `<ellipse cx="60" cy="88" rx="30" ry="20" fill="#fff6e6"/><path d="M14 74 h16 M14 84 l16 -3 M106 74 H90 M106 84 l-16 -3" ${thin}/>`,
+  },
+  lion: {
+    body: circle(60, 66, 36),
+    back: () => `<g fill="#d9822b" ${s}>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+      .map((i) => `<circle cx="${(60 + 39 * Math.cos((i * Math.PI) / 5)).toFixed(1)}" cy="${(66 + 39 * Math.sin((i * Math.PI) / 5)).toFixed(1)}" r="17"/>`)
+      .join('')}</g>`,
+    faceY: 62,
+  },
+  sheep: {
+    body: circle(60, 68, 33),
+    back: () => `<g fill="#fff" ${s}>${[0, 1, 2, 3, 4, 5, 6, 7, 8]
+      .map((i) => `<circle cx="${(60 + 36 * Math.cos((i * Math.PI) / 4.5)).toFixed(1)}" cy="${(64 + 36 * Math.sin((i * Math.PI) / 4.5)).toFixed(1)}" r="18"/>`)
+      .join('')}</g>`,
+    faceY: 66,
+  },
+  elephant: {
+    body: circle(60, 62, 40),
+    back: (c) => `<ellipse cx="20" cy="60" rx="19" ry="30" fill="${c}" ${s}/><ellipse cx="100" cy="60" rx="19" ry="30" fill="${c}" ${s}/>`,
+    extra: `<path d="M51 74 Q49 104 62 112 Q76 116 74 104 Q66 108 66 96 L69 74 Z" fill="#9fb4d8" ${thin}/>`,
+    faceY: 56,
+    noMouth: true,
+  },
+  monkey: {
+    body: circle(60, 66, 42),
+    back: ears(18, 64, 15),
+    extra: `<path d="M60 44 C40 22 14 52 32 74 C22 112 98 112 88 74 C106 52 80 22 60 44 Z" fill="#ffe3c2"/>`,
+    faceY: 64,
+  },
+  cow: {
+    body: circle(60, 66, 42),
+    back: () => `<path d="M32 36 L22 10 L48 26 Z M88 36 L98 10 L72 26 Z" fill="#ffd9a0" ${s}/>`,
+    extra: `<path d="M24 40 q16 -20 26 -4 q-6 18 -26 4 Z M98 84 q-18 -6 -12 14 q14 4 12 -14 Z" fill="#6b5a75"/><ellipse cx="60" cy="86" rx="24" ry="15" fill="#ffc2d6" ${thin}/><circle cx="51" cy="86" r="3.5" fill="${INK}"/><circle cx="69" cy="86" r="3.5" fill="${INK}"/>`,
+    faceY: 58,
+    noMouth: true,
+  },
+  sushi: {
+    body: (f: string) => `<rect x="12" y="44" width="96" height="66" rx="30" fill="#fffdf5" ${s}/><path d="M6 52 C20 14 100 14 114 52 Q96 66 60 52 Q24 66 6 52 Z" fill="${f}" ${s}/>`,
+    extra: `<path d="M30 34 l12 14 M54 28 l12 16 M80 32 l10 14" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+    faceY: 76,
+  },
+  cheese: {
+    body: path('M10 50 L88 20 Q112 34 112 52 V100 Q112 108 104 108 H18 Q10 108 10 100 Z'),
+    extra: `<path d="M10 50 H112" ${thin}/><g fill="#e8a800" opacity="0.55"><circle cx="24" cy="94" r="8"/><circle cx="98" cy="68" r="7"/><circle cx="62" cy="38" r="6"/><circle cx="96" cy="100" r="4"/></g>`,
+    faceY: 70,
+  },
+  popcorn: {
+    body: path('M20 52 H100 L90 114 H30 Z'),
+    back: () => `<g fill="#fff6c8" ${s}><circle cx="30" cy="46" r="17"/><circle cx="52" cy="30" r="19"/><circle cx="78" cy="34" r="18"/><circle cx="94" cy="50" r="14"/><circle cx="62" cy="48" r="16"/></g>`,
+    extra: `<path d="M38 54 L44 112 M60 54 V112 M82 54 L76 112" stroke="#fff" stroke-width="9"/>`,
+    faceY: 74,
+  },
+  lolly: {
+    body: path('M24 40 C24 -2 96 -2 96 40 V88 Q96 96 88 96 H32 Q24 96 24 88 Z'),
+    back: () => `<rect x="51" y="90" width="18" height="28" rx="8" fill="#f3c583" ${s}/>`,
+    extra: `<path d="M26 66 Q40 76 60 66 T94 66 V88 Q94 94 88 94 H32 Q26 94 26 88 Z" fill="#fff" opacity="0.45"/>`,
+    faceY: 46,
+  },
+  candy: {
+    body: circle(60, 62, 36),
+    back: (c) => `<path d="M30 62 L4 34 Q-2 62 4 90 Z M90 62 L116 34 Q122 62 116 90 Z" fill="${c}" ${s}/>`,
+    extra: `<path d="M36 40 Q60 30 84 40 M36 92 Q60 102 84 92" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`,
+    faceY: 58,
+  },
+  cookie: {
+    body: circle(60, 62, 46),
+    extra: `<g fill="#7a4a2e"><circle cx="34" cy="36" r="7"/><circle cx="68" cy="28" r="6"/><circle cx="92" cy="48" r="7"/><circle cx="28" cy="88" r="5"/><circle cx="88" cy="90" r="7"/><circle cx="58" cy="100" r="5"/></g>`,
+    faceY: 60,
+  },
+  sun: {
+    body: circle(60, 62, 34),
+    back: () => `<path d="${[...Array(24)]
+      .map((_, i) => `${i ? 'L' : 'M'}${(60 + (i % 2 ? 40 : 56) * Math.cos((i * Math.PI) / 12)).toFixed(1)} ${(62 + (i % 2 ? 40 : 56) * Math.sin((i * Math.PI) / 12)).toFixed(1)}`)
+      .join('')}Z" fill="#ff9f2e" ${s}/>`,
+    faceY: 58,
+  },
+  moon: {
+    body: path('M70 8 C20 6 2 56 16 84 C34 118 90 118 108 84 C74 100 46 76 48 52 C50 30 60 16 70 8 Z'),
+    extra: `<path d="M92 20 l4 9 10 1 -8 6 3 10 -9 -5 -9 5 3 -10 -8 -6 10 -1 Z" fill="#fff6a8" ${thin}/>`,
+    faceY: 76,
+    noMouth: true,
+  },
+  snail: {
+    body: path('M8 104 C8 62 30 46 48 50 C70 56 64 86 84 92 H112 Q114 112 90 112 H18 Q8 112 8 104 Z'),
+    back: () => `<path d="M26 56 L18 30 M46 52 L52 28" ${s}/><circle cx="17" cy="28" r="7" fill="#fff" ${thin}/><circle cx="53" cy="26" r="7" fill="#fff" ${thin}/><circle cx="82" cy="62" r="34" fill="#ff9fd0" ${s}/><path d="M82 62 m-18 4 a18 18 0 1 1 20 14 a10 10 0 1 1 2 -18" fill="none" ${thin}/>`,
+    faceY: 76,
+  },
+  jellyfish: {
+    body: path('M12 66 C12 0 108 0 108 66 Q96 78 84 68 Q72 80 60 68 Q48 80 36 68 Q24 78 12 66 Z'),
+    back: (c) => `<path d="M28 70 q-10 20 4 42 M48 72 q10 22 -2 44 M72 72 q-10 22 2 44 M92 70 q10 20 -4 42" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`,
+    faceY: 44,
+  },
+  butterfly: {
+    body: (f: string) => `<rect x="34" y="24" width="52" height="88" rx="26" fill="${f}" ${s}/>`,
+    back: () => `<g fill="#8fd3ff" ${s}><ellipse cx="28" cy="46" rx="25" ry="27"/><ellipse cx="92" cy="46" rx="25" ry="27"/><ellipse cx="32" cy="90" rx="19" ry="20"/><ellipse cx="88" cy="90" rx="19" ry="20"/></g><path d="M48 30 Q40 6 28 8 M72 30 Q80 6 92 8" fill="none" ${s}/>`,
+    faceY: 54,
+  },
+  crab: {
+    body: path('M16 76 C16 34 104 34 104 76 C104 112 16 112 16 76 Z'),
+    back: (c) => `<g fill="${c}" ${s}><path d="M24 54 C-2 44 2 10 22 8 L20 24 L34 14 C42 30 38 46 24 54 Z M96 54 C122 44 118 10 98 8 L100 24 L86 14 C78 30 82 46 96 54 Z"/></g><path d="M20 92 L4 106 M34 102 L24 116 M100 92 L116 106 M86 102 L96 116" ${s}/>`,
+    faceY: 68,
+  },
+  hedgehog: {
+    body: circle(60, 72, 34),
+    back: () => `<path d="M8 96 L14 72 L4 58 L22 52 L18 30 L40 36 L44 12 L60 28 L76 12 L80 36 L102 30 L98 52 L116 58 L106 72 L112 96 Q60 120 8 96 Z" fill="#8a5a3c" ${s}/>`,
+    faceY: 68,
+  },
+  axolotl: {
+    body: path('M18 66 C18 24 102 24 102 66 C102 108 18 108 18 66 Z'),
+    back: () => `<path d="M26 46 L4 30 M22 62 L0 58 M26 78 L6 90 M94 46 L116 30 M98 62 L120 58 M94 78 L114 90" stroke="#ff6fa5" stroke-width="10" stroke-linecap="round"/>`,
+    faceY: 62,
+  },
+  shark: {
+    body: path('M10 70 C10 30 100 26 100 68 L118 46 Q122 70 112 94 L96 82 C80 112 10 108 10 70 Z'),
+    back: () => `<path d="M42 40 L62 6 L74 42 Z" fill="#7a9cc9" ${s}/>`,
+    extra: `<path d="M16 84 Q52 108 90 84 Q60 114 16 84 Z" fill="#fff"/>`,
+    faceY: 62,
+  },
 } satisfies Record<string, Shape>;
 
 function squishySvg(key: keyof typeof shapes, color: string, wink = false): string {
-  // rozmiar tekstury: 60 zabawek w dwóch odmianach musi zmieścić się w pamięci telefonu
+  // rozmiar tekstury: 90 zabawek w dwóch odmianach musi zmieścić się w pamięci telefonu
   const shape: Shape = shapes[key];
   const y = shape.faceY ?? 66;
   const eye = (x: number) =>
@@ -384,4 +516,36 @@ export const SQUISHY_LIST = [
   toy('sq-ghost', 'duszek', 'task', 'ghost', '#f4f0ff'),
   toy('sq-drop', 'kropelka', 'task', 'drop', '#7fd0ff'),
   toy('sq-crown', 'korona', 'task', 'crown', '#ffd34d'),
+  // trzecia seria: do sklepu
+  toy('sq-owl', 'sówka', 45, 'owl', '#c9a577'),
+  toy('sq-fox', 'lisek', 50, 'fox', '#ff9a4d'),
+  toy('sq-hamster', 'chomik', 40, 'hamster', '#ffc98a'),
+  toy('sq-lion', 'lewek', 55, 'lion', '#ffd36b'),
+  toy('sq-sheep', 'owieczka', 45, 'sheep', '#ffe3d6'),
+  toy('sq-elephant', 'słonik', 55, 'elephant', '#b8cbee'),
+  toy('sq-monkey', 'małpka', 45, 'monkey', '#b98560'),
+  toy('sq-cow', 'krówka', 50, 'cow', '#ffffff'),
+  toy('sq-sushi', 'sushi', 35, 'sushi', '#ff9a7a'),
+  toy('sq-cheese', 'serek', 30, 'cheese', '#ffd93c'),
+  toy('sq-popcorn', 'popcorn', 35, 'popcorn', '#ff5d6c'),
+  toy('sq-lolly', 'lód na patyku', 30, 'lolly', '#ff8fc0'),
+  toy('sq-candy', 'cukierek', 25, 'candy', '#a678e2'),
+  toy('sq-cookie', 'ciasteczko', 25, 'cookie', '#e8b06a'),
+  toy('sq-snail', 'ślimak', 40, 'snail', '#b9f0a0'),
+  toy('sq-crab', 'krabik', 45, 'crab', '#ff6b5c'),
+  toy('sq-hedgehog', 'jeżyk', 50, 'hedgehog', '#ffe3c2'),
+  toy('sq-axolotl', 'aksolotl', 70, 'axolotl', '#ffc2d6'),
+  toy('sq-mintcat', 'miętowy kotek', 40, 'cat', '#a8f0d8'),
+  toy('sq-lilacdonut', 'jagodowy pączek', 40, 'donut', '#d9b0ff'),
+  // trzecia seria: za zadania
+  toy('sq-sun', 'słoneczko', 'task', 'sun', '#ffe066'),
+  toy('sq-moon', 'księżyc', 'task', 'moon', '#fff0a8'),
+  toy('sq-jellyfish', 'meduza', 'task', 'jellyfish', '#d9b0ff'),
+  toy('sq-butterfly', 'motylek', 'task', 'butterfly', '#ffb6d5'),
+  toy('sq-shark', 'rekinek', 'task', 'shark', '#9fc0ea'),
+  toy('sq-goldfox', 'złoty lisek', 'task', 'fox', '#ffc400'),
+  toy('sq-bluelion', 'niebieski lew', 'task', 'lion', '#8fd3ff'),
+  toy('sq-pinkowl', 'różowa sówka', 'task', 'owl', '#ff9fd0'),
+  toy('sq-goldcandy', 'złoty cukierek', 'task', 'candy', '#ffc400'),
+  toy('sq-mintaxolotl', 'miętowy aksolotl', 'task', 'axolotl', '#a8f0d8'),
 ];

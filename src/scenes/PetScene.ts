@@ -27,6 +27,7 @@ export class PetScene extends Phaser.Scene {
 
   init(data: { from?: number }) {
     this.from = data?.from;
+    delete data?.from; // silnik pamięta dane ekranu: bez tego nagroda wypłacałaby się w kółko
   }
 
   private get pet(): Pet {

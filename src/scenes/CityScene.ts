@@ -128,6 +128,7 @@ export class CityScene extends Phaser.Scene {
     if (data?.skip) this.time.delayedCall(300, () => this.newTask());
     else if (session.save.task) this.showTask(session.save.task);
     else this.planTask();
+    delete data?.skip; // tylko ten jeden powrót: silnik pamięta dane ekranu
   }
 
   private follow() {
