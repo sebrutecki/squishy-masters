@@ -4,6 +4,12 @@ import { VitePWA } from 'vite-plugin-pwa';
 export default defineConfig({
   // Ścieżki względne, żeby gra działała pod adresem .../squishy-masters/
   base: './',
+  // numer wersji na pierwszym ekranie: kiedy gra została zbudowana
+  define: {
+    __VERSION__: JSON.stringify(
+      new Date().toLocaleString('pl-PL', { timeZone: 'Europe/Warsaw', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+    ),
+  },
   build: { chunkSizeWarningLimit: 2000 },
   plugins: [
     // ikona na ekranie głównym i granie bez internetu; nowa wersja pobiera się sama

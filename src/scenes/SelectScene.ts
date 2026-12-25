@@ -11,6 +11,8 @@ import { avatar } from '../texture';
 import { button, label, panel, say } from '../ui';
 import { today } from './PackScene';
 
+declare const __VERSION__: string;
+
 export class SelectScene extends Phaser.Scene {
   constructor() {
     super('select');
@@ -23,6 +25,7 @@ export class SelectScene extends Phaser.Scene {
     const title = label(this, 640, 80, 'Squishy Masters', 80).setColor('#ff5d8f').setStroke('#ffffff', 14);
     this.tweens.add({ targets: title, scale: 1.06, angle: { from: -1.5, to: 1.5 }, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     label(this, 640, 160, 'Kto gra?', 40);
+    label(this, 640, 702, `wersja ${__VERSION__}`, 18).setAlpha(0.55);
 
     (Object.keys(PLAYERS) as PlayerId[]).forEach((id, i) => {
       const card = button(this, 390 + i * 500, 440, 360, 460, () => {
