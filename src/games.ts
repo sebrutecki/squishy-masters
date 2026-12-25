@@ -12,6 +12,13 @@ export const GAMES = {
   icecream: { spot: 'icecream', prompt: 'Zrób takie same lody!' },
   odd: { spot: 'library', prompt: 'Znajdź to, które jest inne!' },
   count: { spot: 'zoo', prompt: 'Policz i wybierz liczbę!' },
+  shapes: { spot: 'bakery', prompt: 'Dopasuj kształty!' },
+  maze: { spot: 'castle', prompt: 'Znajdź drogę do skarbu!' },
+  laundry: { spot: 'house1', prompt: 'Zrób pranie! Wrzuć skarpetki do koszy!' },
+  fishing: { spot: 'hospital', prompt: 'Czas na łowienie rybek!' },
+  cupcake: { spot: 'firestation', prompt: 'Ozdób babeczkę tak jak na zamówieniu!' },
+  dots: { spot: 'cinema', prompt: 'Połącz kropki po kolei!' },
+  missing: { spot: 'postoffice', prompt: 'Zapamiętaj i powiedz, co zniknęło!' },
 } satisfies Record<string, { spot: SpotId; prompt: string }>;
 
 export type GameId = keyof typeof GAMES;

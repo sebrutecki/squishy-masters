@@ -25,6 +25,9 @@ def phrases():
         for line in path.read_text().splitlines():
             if re.search(r'\b(say|speak)\(', line) and 'function' not in line:
                 yield from (s for s in re.findall(r"'([^'\n]*[!?.…])'", line))
+    yield from re.findall(r"ask: '([^']+)'", (src / 'scenes' / 'FishScene.ts').read_text())
+    yield from re.findall(r"line: '([^']+[!?.])'", (src / 'pet.ts').read_text())
+    yield from ('Jestem już duży!', 'Urosłem!')
     for name in ('Julka', 'Helka'):
         yield f'Cześć {name}!'
     for thing in ('bananów', 'marchewek', 'rybek', 'jabłek'):

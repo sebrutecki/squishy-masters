@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { SQUISHY_LIST } from '../art/squishy';
 import { backdrop, burst, confetti, popIn, sunburst } from '../fx';
+import { LOVE, needsNow, STAGES, WANTS_BELOW } from '../pet';
 import { hires } from '../res';
 import { play } from '../sound';
 import { session } from '../state';
@@ -12,6 +13,7 @@ const PAD = 130; // zapas wokół na rozciąganie
 const SIZE = ART + PAD * 2;
 const N = 10; // gęstość siatki
 const SHOWN = 700; // rozmiar pola zabawy na ekranie
+const STROKE = 25; // tyle przejechanych punktów rysunku to 1% miłości
 const CX = 640;
 const CY = 360;
 const HATS = ['', '👑', '🎩', '🎀', '🕶️', '🌸', '🧢'];
@@ -53,13 +55,18 @@ export class SquishScene extends Phaser.Scene {
   private lastTap = 0;
   private faces: HTMLImageElement[] = [];
   private moving = true;
+  private petFrom?: number; // mizianie pupila: etap, z którym przyszedł
+  private love = 0;
+  private counted = false; // czy pełny pasek da pupilowi punkt wzrostu
+  private loveBar?: Phaser.GameObjects.Graphics;
 
   constructor() {
     super('squish');
   }
 
-  init(data: { id: string }) {
+  init(data: { id: string; petFrom?: number }) {
     this.id = data.id;
+    this.petFrom = data.petFrom;
   }
 
   create() {
@@ -82,9 +89,13 @@ export class SquishScene extends Phaser.Scene {
 
     backdrop(this, 0xffd9ec);
     sunburst(this, CX, CY, 520, 0xffffff, 0.4);
+    const pet = this.petFrom === undefined ? undefined : session.save.pet;
     panel(this, 640, 60, 560, 84);
     label(this, 640, 60, q.name, 48);
-    button(this, 1210, 60, 90, 84, () => this.scene.start('cabinet', { id: this.id })).add(label(this, 0, 0, '✕', 44));
+    button(this, 1210, 60, 90, 84, () =>
+      pet ? this.scene.start('pet', { from: this.petFrom }) : this.scene.start('cabinet', { id: this.id }),
+    ).add(label(this, 0, 0, '✕', 44));
+    this.loveBar = undefined;
     const actions: [string, string, () => void][] = [
       ['🍓', 'Nakarm', () => this.feed()],
       ['🛁', 'Kąpiel', () => this.bath()],
@@ -92,7 +103,7 @@ export class SquishScene extends Phaser.Scene {
       ['🤸', 'Skacz', () => this.jump()],
       ['🎵', 'Taniec', () => this.dance()],
     ];
-    const buttons = actions.map(([icon, name, run], i) => {
+    const buttons = (pet ? [] : actions).map(([icon, name, run], i) => {
       const box = button(this, 340 + i * 150, 660, 136, 104, run, 0xfff7fb).setDepth(20);
       box.add([label(this, 0, -16, icon, 48), label(this, 0, 30, name, 22)]);
       return box;
@@ -100,6 +111,16 @@ export class SquishScene extends Phaser.Scene {
     popIn(this, buttons, 60);
 
     const heart = () => (session.save.favorite === this.id ? '❤️ Ulubiony' : '🤍 Ulubiony');
+    if (pet) {
+      this.love = needsNow(pet)[LOVE];
+      this.counted = this.love < WANTS_BELOW;
+      panel(this, 640, 660, 620, 80);
+      label(this, 370, 660, '❤️', 44).setPadding(8);
+      this.loveBar = this.add.graphics();
+      this.addLove(0);
+      this.events.once('shutdown', () => this.saveLove());
+    }
+
     const fav = button(this, 140, 60, 230, 84, () => {
       session.save.favorite = session.save.favorite === this.id ? undefined : this.id;
       session.persist();
@@ -111,9 +132,10 @@ export class SquishScene extends Phaser.Scene {
     });
     const favText = label(this, 0, 0, heart(), 30);
     fav.add(favText);
+    fav.setVisible(!pet);
 
     const owned = SQUISHY_LIST.filter((s) => session.save.squishies.includes(s.id)).map((s) => s.id);
-    if (owned.length > 1) {
+    if (!pet && owned.length > 1) {
       [-1, 1].forEach((dir) =>
         button(this, 640 + dir * 510, 390, 130, 150, () => {
           const next = owned[(owned.indexOf(this.id) + dir + owned.length) % owned.length];
@@ -134,7 +156,8 @@ export class SquishScene extends Phaser.Scene {
     this.input.on('pointermove', this.drag, this);
     this.input.on('pointerup', this.release, this);
     this.input.on('pointerupoutside', this.release, this);
-    say(`Squishy ${q.name}! Ściśnij mnie!`);
+    if (pet) say('Pomiziaj mnie!');
+    else say(`Squishy ${q.name}! Ściśnij mnie!`);
   }
 
   private async loadFaces(...svgs: string[]) {
@@ -154,7 +177,7 @@ export class SquishScene extends Phaser.Scene {
 
   /** Rysunek squishy razem z tym, w co jest przebrany. Zgniata się razem z nim. */
   private paintSkins() {
-    const hat = HATS[this.hat];
+    const hat = this.petFrom === undefined ? HATS[this.hat] : STAGES[this.petFrom].hat;
     const winking = this.source === this.skins[1] && !!this.source;
     this.skins = this.faces.map((face, n) => {
       const c = document.createElement('canvas');
@@ -227,6 +250,7 @@ export class SquishScene extends Phaser.Scene {
     g.travel += Math.hypot(x - g.px, y - g.py);
     g.px = x;
     g.py = y;
+    this.addLove((g.travel - before) / STROKE);
     // serduszka przy głaskaniu
     if (Math.floor(g.travel / 260) > Math.floor(before / 260)) {
       const at = this.cameras.main.getWorldPoint(p.x, p.y);
@@ -261,7 +285,10 @@ export class SquishScene extends Phaser.Scene {
       this.moving = true;
       return this.jump();
     }
-    if (tap) this.lastTap = this.time.now;
+    if (tap) {
+      this.lastTap = this.time.now;
+      this.addLove(3);
+    }
     this.moving = true;
     if (g.travel > 2400) return this.dizzy();
     if (stretch > 70) {
@@ -271,6 +298,36 @@ export class SquishScene extends Phaser.Scene {
     } else {
       play('pop');
     }
+  }
+
+  // ---- miłość pupila ----
+
+  private addLove(amount: number) {
+    if (!this.loveBar) return;
+    const full = this.love >= 100;
+    this.love = Math.min(100, this.love + amount);
+    this.loveBar.clear().fillStyle(0xf0e4ee).fillRoundedRect(420, 646, 500, 28, 14);
+    this.loveBar.fillStyle(0xff5d8f).fillRoundedRect(420, 646, Math.max(28, 5 * this.love), 28, 14);
+    if (full || this.love < 100) return;
+    play('win');
+    confetti(this, 70);
+    burst(this, CX, CY, 30, 380, ['p-heart']);
+    say('Kocham cię!');
+    this.saveLove();
+  }
+
+  /** Zapisuje pasek; zapełniony od „chce mi się” daje punkt wzrostu. */
+  private saveLove() {
+    const pet = session.save.pet;
+    if (!pet) return;
+    const needs = needsNow(pet);
+    needs[LOVE] = this.love;
+    if (this.counted && this.love >= 100) {
+      pet.xp++;
+      this.counted = false;
+    }
+    Object.assign(pet, { needs, at: Date.now() });
+    session.persist();
   }
 
   // ---- zabawy z przycisków ----

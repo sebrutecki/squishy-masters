@@ -42,6 +42,34 @@ export interface Difficulty {
   oddItems: number; // znajdź inne: ile obrazków
   oddSubtle: boolean; // znajdź inne: różni się tylko mrugnięciem
 
+  shapes: number; // kształty: ile naraz
+  shapeRounds: number; // kształty: ile plansz
+  shapeTricky: boolean; // kształty: podobne do siebie
+
+  mazeCols: number; // labirynt: szerokość
+  mazeRows: number; // labirynt: wysokość
+  mazeRounds: number; // labirynt: ile plansz
+
+  socks: number; // pranie: ile skarpetek
+  sockColors: number; // pranie: ile koszy
+
+  fishGoal: number; // łowienie: ile rybek
+  fishKinds: number; // łowienie: ile kolorów
+  fishSpeed: number; // łowienie: szybkość
+
+  cupcakeOrders: number; // babeczki: ile zamówień
+  cupcakeParts: number; // babeczki: 2 = krem i posypka, 3 = także papilotka
+  cupcakeChoices: number; // babeczki: ile do wyboru
+
+  dots: number; // kropki: ile na obrazek
+  dotPictures: number; // kropki: ile obrazków
+
+  missingItems: number; // co zniknęło: ile zabawek
+  missingChoices: number; // co zniknęło: ile odpowiedzi
+  missingRounds: number; // co zniknęło: ile rund
+  missingLookMs: number; // co zniknęło: czas na zapamiętanie
+  missingMix: boolean; // co zniknęło: zabawki zmieniają miejsca
+
   countRounds: number; // liczenie: ile rund
   countMax: number; // liczenie: największa liczba
   countMath: boolean; // liczenie: dodawanie i odejmowanie
@@ -79,6 +107,27 @@ const easy: Difficulty = {
   oddRounds: 4,
   oddItems: 8,
   oddSubtle: false,
+  shapes: 3,
+  shapeRounds: 2,
+  shapeTricky: false,
+  mazeCols: 5,
+  mazeRows: 3,
+  mazeRounds: 2,
+  socks: 6,
+  sockColors: 2,
+  fishGoal: 5,
+  fishKinds: 3,
+  fishSpeed: 80,
+  cupcakeOrders: 2,
+  cupcakeParts: 2,
+  cupcakeChoices: 3,
+  dots: 5,
+  dotPictures: 2,
+  missingItems: 3,
+  missingChoices: 3,
+  missingRounds: 3,
+  missingLookMs: 4000,
+  missingMix: false,
   countRounds: 3,
   countMax: 3,
   countMath: false,
@@ -116,6 +165,27 @@ const hard: Difficulty = {
   oddRounds: 6,
   oddItems: 24,
   oddSubtle: true,
+  shapes: 6,
+  shapeRounds: 2,
+  shapeTricky: true,
+  mazeCols: 11,
+  mazeRows: 6,
+  mazeRounds: 2,
+  socks: 16,
+  sockColors: 5,
+  fishGoal: 12,
+  fishKinds: 6,
+  fishSpeed: 210,
+  cupcakeOrders: 4,
+  cupcakeParts: 3,
+  cupcakeChoices: 5,
+  dots: 20,
+  dotPictures: 2,
+  missingItems: 5,
+  missingChoices: 4,
+  missingRounds: 5,
+  missingLookMs: 4500,
+  missingMix: true,
   countRounds: 6,
   countMax: 20,
   countMath: true,

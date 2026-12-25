@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { pickDecor, showRoom } from '../art/room';
 import { SQUISHY_LIST } from '../art/squishy';
 import { alive, burst } from '../fx';
+import { hatched, petWaits } from '../pet';
 import { BLEED, FULL_H, FULL_W } from '../res';
 import { play } from '../sound';
 import { session } from '../state';
@@ -34,6 +35,18 @@ export class HomeScene extends Phaser.Scene {
 
     const exit = button(this, 1150, 640, 200, 90, () => !this.sleeping && this.scene.start('city'));
     exit.add(label(this, 0, 0, 'Miasto ➜', 36));
+
+    const pet = button(this, 915, 640, 220, 100, () => !this.sleeping && this.scene.start('pet'), 0xfff3a8);
+    const born = session.save.pet && hatched(session.save.pet);
+    pet.add(
+      born
+        ? [this.add.image(-55, 0, session.save.pet!.id).setDisplaySize(80, 80), label(this, 45, 0, 'Pupil', 34)]
+        : [label(this, 0, 0, '🥚 Pupil', 38)],
+    );
+    if (petWaits()) {
+      const mark = label(this, 1015, 585, '❗', 56).setPadding(8);
+      this.tweens.add({ targets: mark, y: 565, duration: 360, yoyo: true, repeat: -1 });
+    }
 
     // plakietki, żeby napisy było widać na każdej ścianie
     const hint = this.add.container(365, 390, [panel(this, 0, 0, 200, 72), label(this, 0, 0, '💤 Śpij', 44)]);

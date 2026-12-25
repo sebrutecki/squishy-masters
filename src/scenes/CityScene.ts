@@ -36,9 +36,9 @@ const ROWS = [
 
 const PLAN: [SpotId, string, string?][][] = [
   [['home', 'Dom'], ['squishyShop', 'Squishy'], ['hairdresser', 'Fryzjer'], ['boutique', 'Butik'], ['jeweller', 'Jubiler'], ['restaurant', 'Pyszności']],
-  [['school', 'Szkoła'], ['playground', 'Plac zabaw'], ['library', 'Biblioteka'], ['bakery', 'Piekarnia', 'Mmm, pachnie chlebkiem!'], ['cinema', 'Kino', 'Grają bajkę o squishy!'], ['icecream', 'Lodziarnia']],
-  [['park', 'Park'], ['pool', 'Basen'], ['music', 'Muzyka'], ['zoo', 'Zoo'], ['farm', 'Farma'], ['castle', 'Zamek', 'Jesteś księżniczką!']],
-  [['firestation', 'Straż', 'Ijo ijo ijo!'], ['hospital', 'Przychodnia', 'Jesteś zdrowa jak ryba!'], ['postoffice', 'Poczta', 'Jest dla ciebie pocztówka!'], ['house1', 'Sąsiadka', 'Dzień dobry, sąsiadko!'], ['house2', 'Sąsiad', 'Cześć! Miłego dnia!']],
+  [['school', 'Szkoła'], ['playground', 'Plac zabaw'], ['library', 'Biblioteka'], ['bakery', 'Piekarnia'], ['cinema', 'Kino'], ['icecream', 'Lodziarnia']],
+  [['park', 'Park'], ['pool', 'Basen'], ['music', 'Muzyka'], ['zoo', 'Zoo'], ['farm', 'Farma'], ['castle', 'Zamek']],
+  [['firestation', 'Babeczki'], ['hospital', 'Akwarium'], ['postoffice', 'Poczta'], ['house1', 'Pralnia'], ['cars', 'Salon aut']],
 ];
 
 export const SPOTS: Spot[] = PLAN.flatMap((row, r) =>
@@ -96,7 +96,7 @@ export class CityScene extends Phaser.Scene {
     const look = session.look();
     const k = look.size ?? 1;
     const head = avatar(this, -4, -36 + 41 * (1 - k), look, 'head', 90 * k, 83 * k);
-    const body = this.add.image(0, 8, 'carBody').setDisplaySize(130, 65);
+    const body = this.add.image(0, 8, session.save.vehicle ?? 'carBody').setDisplaySize(130, 65);
     this.car = this.add.container(at.x, at.stopY, [head, body]).setDepth(2000);
     this.rider = [head, body];
     const favorite = session.save.favorite;
@@ -204,9 +204,17 @@ export class CityScene extends Phaser.Scene {
     });
   }
 
+  private plan?: Phaser.Time.TimerEvent;
+
   private planTask() {
     const [min, max] = session.player.difficulty.taskDelayMs;
-    this.time.delayedCall(Phaser.Math.Between(min, max), () => this.newTask());
+    this.plan = this.time.delayedCall(Phaser.Math.Between(min, max), () => this.newTask());
+  }
+
+  /** Przycisk "Zadanie": jedzie do zadania, a gdy żadnego nie ma, od razu je losuje. */
+  goToTask() {
+    if (!session.save.task) this.newTask();
+    this.driveTo(spotById(session.save.task!));
   }
 
   /** Przycisk "Inne": od razu zmienia zadanie na inne. */
@@ -215,6 +223,7 @@ export class CityScene extends Phaser.Scene {
   }
 
   private newTask() {
+    this.plan?.remove();
     const save = session.save;
     const old = save.task ? gameAt(save.task) : undefined;
     const spot = GAMES[nextGame(save)].spot;
@@ -243,7 +252,7 @@ export class CityScene extends Phaser.Scene {
     this.rotateLater();
     const glow = (this.glow = this.add.circle(spot.x + 90, spot.y - 103, 60, 0xfff3a8, 0.7).setDepth(3090));
     this.tweens.add({ targets: glow, scale: 1.7, alpha: 0, duration: 900, repeat: -1 });
-    this.marker = this.add.image(spot.x + 90, spot.y - 90, 'star').setDisplaySize(110, 110).setDepth(3100);
+    this.marker = this.add.image(spot.x + 90, spot.y - 90, 'star').setDisplaySize(140, 140).setDepth(3100);
     popIn(this, [this.marker], 0);
     this.tweens.add({ targets: this.marker, y: this.marker.y - 26, angle: { from: -12, to: 12 }, duration: 450, delay: 260, yoyo: true, repeat: -1 });
   }
@@ -449,6 +458,8 @@ export class CityScene extends Phaser.Scene {
         return void this.scene.start('home');
       case 'restaurant':
         return void this.scene.start('restaurant');
+      case 'cars':
+        return void this.scene.start('cars');
       case 'squishyShop':
       case 'hairdresser':
       case 'jeweller':

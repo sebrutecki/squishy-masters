@@ -3,6 +3,7 @@ import type { Look } from './art/avatar';
 import type { GameId } from './games';
 import { PLAYERS, type PlayerId } from './config';
 import { ITEMS } from './items';
+import type { Pet } from './pet';
 
 export type SpotId =
   | 'home'
@@ -27,7 +28,7 @@ export type SpotId =
   | 'hospital'
   | 'postoffice'
   | 'house1'
-  | 'house2';
+  | 'cars';
 
 export interface Save {
   coins: number;
@@ -42,6 +43,8 @@ export interface Save {
   bag: GameId[]; // gry, które jeszcze nie były w tej rundzie
   lastGame?: GameId;
   narrator?: boolean; // lektor włączony/wyłączony; brak = domyślnie z config.ts
+  vehicle?: string; // czym jeździ po mieście; brak = różowe autko
+  pet?: Pet; // squishy, który rośnie pod opieką
   favorite?: string; // ulubiony squishy: jeździ w autku i siedzi w pokoju
   room: Record<string, string>; // wystrój pokoju: miejsce -> id
   giftDay?: string; // dzień ostatniego prezentu

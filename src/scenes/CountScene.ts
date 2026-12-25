@@ -67,7 +67,14 @@ export class CountScene extends MiniGame {
           if (this.locked || this.finished) return;
           if (n !== answer) {
             play('bump');
-            return this.wobble(choice);
+            this.wobble(choice);
+            if (!countMath) return;
+            // starsza nie może zgadywać po kolei: po błędzie dostaje nowe zadanie
+            this.locked = true;
+            this.cameras.main.flash(250, 255, 130, 130);
+            say('Nie tym razem. Nowe zadanie!');
+            this.time.delayedCall(1100, () => this.round());
+            return;
           }
           this.locked = true;
           play('good');

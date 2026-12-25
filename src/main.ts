@@ -6,6 +6,15 @@ import { unlockAudio } from './sound';
 import { AttackScene } from './scenes/AttackScene';
 import { BubbleScene } from './scenes/BubbleScene';
 import { CabinetScene } from './scenes/CabinetScene';
+import { CarsScene } from './scenes/CarsScene';
+import { LaundryScene } from './scenes/LaundryScene';
+import { FishScene } from './scenes/FishScene';
+import { CupcakeScene } from './scenes/CupcakeScene';
+import { DotsScene } from './scenes/DotsScene';
+import { MissingScene } from './scenes/MissingScene';
+import { PetScene } from './scenes/PetScene';
+import { MazeScene } from './scenes/MazeScene';
+import { ShapesScene } from './scenes/ShapesScene';
 import { CatchScene } from './scenes/CatchScene';
 import { CityUiScene } from './scenes/CityUiScene';
 import { CountScene } from './scenes/CountScene';
@@ -54,6 +63,15 @@ const game = new Phaser.Game({
     IceCreamScene,
     OddScene,
     CountScene,
+    ShapesScene,
+    MazeScene,
+    LaundryScene,
+    FishScene,
+    CupcakeScene,
+    DotsScene,
+    MissingScene,
+    CarsScene,
+    PetScene,
     CityUiScene, // na końcu: rysuje się nad miastem
     AttackScene, // nad wszystkim
   ],

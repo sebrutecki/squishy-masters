@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { session } from '../state';
+import { petWaits } from '../pet';
 import { RES } from '../res';
 import { button, hud, label, say, toast } from '../ui';
 import type { SpotId } from '../state';
@@ -12,6 +13,7 @@ export class CityUiScene extends Phaser.Scene {
   private mapText!: Phaser.GameObjects.Text;
   private skip!: Phaser.GameObjects.Container;
   refresh = () => {};
+  private petBadge!: Phaser.GameObjects.Text;
   private needs: { lacking: () => boolean; box: Phaser.GameObjects.Container; hand: Phaser.GameObjects.Text }[] = [];
 
   constructor() {
@@ -47,6 +49,10 @@ export class CityUiScene extends Phaser.Scene {
     const tired = () => session.save.energy < session.player.difficulty.energyCost;
     const hungry = () => session.save.food < session.player.difficulty.foodCost;
     this.shortcut(90, '🏠', 'Dom', 'home', tired);
+    this.petBadge = label(this, 145, 582, '🐣', 40).setPadding(6).setDepth(5);
+    // znacznik na mapie bywa niewidoczny, więc do zadania prowadzi też przycisk
+    const task = button(this, 390, 638, 140, 134, () => this.city.goToTask(), 0xfff3a8);
+    task.add([this.add.image(0, -18, 'star').setDisplaySize(72, 72), label(this, 0, 42, 'Zadanie', 26)]);
     this.shortcut(245, '🍕', 'Jedzenie', 'restaurant', hungry);
     if (tired() || hungry()) {
       this.time.delayedCall(900, () => say(tired() ? 'Jestem śpiąca. Dotknij domku!' : 'Jestem głodna. Dotknij pizzy!'));
@@ -73,6 +79,7 @@ export class CityUiScene extends Phaser.Scene {
       if (on) box.setScale(1 + Math.abs(Math.sin(time / 260)) * 0.14);
       else if (!this.tweens.isTweening(box)) box.setScale(1);
     }
+    this.petBadge.setVisible(petWaits());
     const mapLabel = this.city.mapOpen ? '🚗 Wróć' : '🗺️ Mapa';
     if (this.mapText.text !== mapLabel) this.mapText.setText(mapLabel);
 
@@ -89,7 +96,7 @@ export class CityUiScene extends Phaser.Scene {
     const sx = (1280 - w) / 2 + ((spot.x - view.x) / view.width) * w;
     const sy = (720 - h) / 2 + ((spot.y - view.y) / view.height) * h;
     const ax = Phaser.Math.Clamp(sx, 75, 1205);
-    this.arrow.setPosition(ax, Phaser.Math.Clamp(sy, 165, ax < 390 ? 420 : 650));
+    this.arrow.setPosition(ax, Phaser.Math.Clamp(sy, 165, ax < 540 ? 420 : 650));
     this.pointer.setRotation(Math.atan2(sy - this.arrow.y, sx - this.arrow.x));
   }
 }

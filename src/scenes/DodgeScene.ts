@@ -60,7 +60,7 @@ export class DodgeScene extends Phaser.Scene {
     const look = session.look();
     const k = look.size ?? 1;
     const head = avatar(this, -6, -55 + 62 * (1 - k), look, 'head', 135 * k, 124 * k);
-    const body = this.add.image(0, 12, 'carBody').setDisplaySize(200, 100);
+    const body = this.add.image(0, 12, session.save.vehicle ?? 'carBody').setDisplaySize(200, 100);
     this.car = this.add.container(CAR_X, LANES[this.lane], [head, body]).setDepth(10);
 
     this.tweens.add({ targets: [head, body], y: '-=6', duration: 130, yoyo: true, repeat: -1 });
