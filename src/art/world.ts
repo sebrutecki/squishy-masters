@@ -75,6 +75,14 @@ export const WORLD = {
   postoffice: house({ wall: '#fff3b0', roof: '#e0a800', icon: '✉️' }),
   house1: house({ wall: '#cdeec4', roof: '#4f9e58', icon: '🧺' }),
   cars: house({ wall: '#cfe8ff', roof: '#4a76c9', icon: '🚗', kind: 'flat', awning: true }),
+  kindergarten: house({ wall: '#d3f5e6', roof: '#2fa877', icon: '🧸', awning: true, top: emoji('🎈', 180, 44, 40) }),
+  gallery: house({ wall: '#ffe9d6', roof: '#d9785a', icon: '🧩', kind: 'dome' }),
+  garden: svg(
+    260,
+    200,
+    `${ground('#c4ec9a')}<g fill="#7a5136" ${thin}><ellipse cx="78" cy="140" rx="34" ry="12"/><ellipse cx="180" cy="150" rx="34" ry="12"/><ellipse cx="136" cy="112" rx="28" ry="10"/></g>
+     ${emoji('🐹', 78, 118, 46)}${emoji('🐰', 182, 126, 46)}${emoji('🌷', 34, 118, 30)}${emoji('🌼', 224, 118, 30)}${emoji('🥕', 130, 166, 34)}${fence(148)}`,
+  ),
   castle: svg(
     220,
     240,

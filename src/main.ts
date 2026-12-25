@@ -16,6 +16,9 @@ import { MissingScene } from './scenes/MissingScene';
 import { PetScene } from './scenes/PetScene';
 import { MazeScene } from './scenes/MazeScene';
 import { ShapesScene } from './scenes/ShapesScene';
+import { PeekScene } from './scenes/PeekScene';
+import { PuzzleScene } from './scenes/PuzzleScene';
+import { PatternScene } from './scenes/PatternScene';
 import { CatchScene } from './scenes/CatchScene';
 import { CityUiScene } from './scenes/CityUiScene';
 import { CountScene } from './scenes/CountScene';
@@ -71,6 +74,9 @@ const game = new Phaser.Game({
     CupcakeScene,
     DotsScene,
     MissingScene,
+    PeekScene,
+    PuzzleScene,
+    PatternScene,
     CarsScene,
     PetScene,
     CityUiScene, // na końcu: rysuje się nad miastem

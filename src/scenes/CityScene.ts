@@ -10,11 +10,11 @@ import { label, panel, say } from '../ui';
 import type { CityUiScene } from './CityUiScene';
 
 const TASK_CHANGE_MS = 30000;
-export const CITY_W = 2560;
+export const CITY_W = 2980;
 export const CITY_H = 1650;
 const ROADS = [450, 1250];
 const CROSS_X = 1280;
-const SLOTS = [200, 620, 1040, 1520, 1940, 2360];
+const SLOTS = [200, 620, 1040, 1520, 1940, 2360, 2780];
 
 export interface Spot {
   id: SpotId;
@@ -35,10 +35,10 @@ const ROWS = [
 ];
 
 const PLAN: [SpotId, string, string?][][] = [
-  [['home', 'Dom'], ['squishyShop', 'Squishy'], ['hairdresser', 'Fryzjer'], ['boutique', 'Butik'], ['jeweller', 'Jubiler'], ['restaurant', 'Pyszności']],
-  [['school', 'Szkoła'], ['playground', 'Plac zabaw'], ['library', 'Biblioteka'], ['bakery', 'Piekarnia'], ['cinema', 'Kino'], ['icecream', 'Lodziarnia']],
+  [['home', 'Dom'], ['squishyShop', 'Squishy'], ['hairdresser', 'Fryzjer'], ['boutique', 'Butik'], ['jeweller', 'Jubiler'], ['restaurant', 'Pyszności'], ['kindergarten', 'Przedszkole']],
+  [['school', 'Szkoła'], ['playground', 'Plac zabaw'], ['library', 'Biblioteka'], ['bakery', 'Piekarnia'], ['cinema', 'Kino'], ['icecream', 'Lodziarnia'], ['gallery', 'Galeria']],
   [['park', 'Park'], ['pool', 'Basen'], ['music', 'Muzyka'], ['zoo', 'Zoo'], ['farm', 'Farma'], ['castle', 'Zamek']],
-  [['firestation', 'Babeczki'], ['hospital', 'Akwarium'], ['postoffice', 'Poczta'], ['house1', 'Pralnia'], ['cars', 'Salon aut']],
+  [['firestation', 'Babeczki'], ['hospital', 'Akwarium'], ['postoffice', 'Poczta'], ['house1', 'Pralnia'], ['cars', 'Salon aut'], ['garden', 'Ogródek']],
 ];
 
 export const SPOTS: Spot[] = PLAN.flatMap((row, r) =>
@@ -78,7 +78,7 @@ export class CityScene extends Phaser.Scene {
 
     for (const spot of SPOTS) {
       const art = this.add.image(spot.x, spot.y, spot.id).setDepth(spot.y);
-      const open = ['park', 'playground', 'pool', 'zoo', 'farm'].includes(spot.id);
+      const open = ['park', 'playground', 'pool', 'zoo', 'farm', 'garden'].includes(spot.id);
       art.setDisplaySize(open ? 260 : 220, open ? 200 : 240);
       this.art.set(spot.id, art);
       panel(this, spot.x, spot.labelY, 250, 50).setDepth(3000);
@@ -177,7 +177,7 @@ export class CityScene extends Phaser.Scene {
 
   private decorate() {
     const put = (key: string, x: number, y: number, w: number, h: number) => this.add.image(x, y, key).setDisplaySize(w, h).setDepth(y);
-    const between = [410, 830, 1730, 2150, 2520, 30];
+    const between = [410, 830, 1730, 2150, 2570, 30, 2940];
     between.forEach((x, i) => {
       put(i % 2 ? 'appletree' : 'tree', x, 270, 110, 138);
       put('lamp', x + 30, 355, 36, 117);
@@ -187,7 +187,8 @@ export class CityScene extends Phaser.Scene {
     });
     put('fountain', 830, 690, 180, 150);
     put('fountain', 1730, 1060, 180, 150);
-    put('fountain', 2360, 1450, 180, 150);
+    put('fountain', 2780, 1450, 180, 150);
+    put('fountain', 2780, 1070, 180, 150);
 
     // kaczki i motyle
     [[880, 735], [1690, 1100], [2400, 1490], [400, 560], [2150, 880]].forEach(([x, y], i) => {
@@ -226,10 +227,7 @@ export class CityScene extends Phaser.Scene {
   private newTask() {
     this.plan?.remove();
     const save = session.save;
-    const old = save.task ? gameAt(save.task) : undefined;
     const spot = GAMES[nextGame(save)].spot;
-    // pominięta gra wraca na koniec kolejki
-    if (old && !save.bag.includes(old)) save.bag.push(old);
     save.task = spot;
     session.persist();
     this.showTask(spot);

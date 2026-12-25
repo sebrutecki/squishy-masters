@@ -19,17 +19,28 @@ export const GAMES = {
   cupcake: { spot: 'firestation', prompt: 'Ozdób babeczkę tak jak na zamówieniu!' },
   dots: { spot: 'cinema', prompt: 'Połącz kropki po kolei!' },
   missing: { spot: 'postoffice', prompt: 'Zapamiętaj i powiedz, co zniknęło!' },
+  peek: { spot: 'garden', prompt: 'A kuku! Łap squishy z norek!' },
+  puzzle: { spot: 'gallery', prompt: 'Ułóż puzzle!' },
+  pattern: { spot: 'kindergarten', prompt: 'Zgadnij, co będzie następne!' },
 } satisfies Record<string, { spot: SpotId; prompt: string }>;
 
 export type GameId = keyof typeof GAMES;
 
 export const gameAt = (spot: SpotId) => (Object.keys(GAMES) as GameId[]).find((id) => GAMES[id].spot === spot);
 
+/** Gry z pierwszej wersji; tyle znał zapis, który nie ma jeszcze listy `known`. */
+const FIRST_GAMES: GameId[] = ['memory', 'dodge', 'poop', 'catch', 'simon', 'bubbles', 'icecream', 'odd', 'count'];
+
 /** Kolejna gra: każda pojawia się raz, zanim którakolwiek się powtórzy. */
 export function nextGame(save: Save): GameId {
+  const all = Object.keys(GAMES) as GameId[];
   save.bag = save.bag.filter((id) => id in GAMES);
+  // nowo dodane gry wchodzą na początek trwającej rundy, a nie dopiero po niej
+  const added = all.filter((id) => !(save.known ?? FIRST_GAMES).includes(id) && !save.bag.includes(id));
+  if (save.bag.length) save.bag.unshift(...Phaser.Utils.Array.Shuffle(added));
+  save.known = all;
   if (!save.bag.length) {
-    save.bag = Phaser.Utils.Array.Shuffle(Object.keys(GAMES) as GameId[]);
+    save.bag = Phaser.Utils.Array.Shuffle([...all]);
     // nowy worek nie może zaczynać się od ostatnio granej
     if (save.bag[0] === save.lastGame) save.bag.push(save.bag.shift()!);
   }

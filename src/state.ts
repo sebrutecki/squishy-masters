@@ -28,7 +28,10 @@ export type SpotId =
   | 'hospital'
   | 'postoffice'
   | 'house1'
-  | 'cars';
+  | 'cars'
+  | 'garden'
+  | 'gallery'
+  | 'kindergarten';
 
 export interface Save {
   coins: number;
@@ -42,6 +45,7 @@ export interface Save {
   wearing: Record<string, string>; // miejsce -> id rzeczy
   bag: GameId[]; // gry, które jeszcze nie były w tej rundzie
   lastGame?: GameId;
+  known?: GameId[]; // gry, które zapis już zna
   narrator?: boolean; // lektor włączony/wyłączony; brak = domyślnie z config.ts
   vehicle?: string; // czym jeździ po mieście; brak = różowe autko
   pet?: Pet; // squishy, który rośnie pod opieką

@@ -70,6 +70,17 @@ export interface Difficulty {
   missingLookMs: number; // co zniknęło: czas na zapamiętanie
   missingMix: boolean; // co zniknęło: zabawki zmieniają miejsca
 
+  peekGoal: number; // a kuku: ile złapać
+  peekEveryMs: number; // a kuku: co ile wyskakuje
+  peekShowMs: number; // a kuku: jak długo widać
+  peekTraps: boolean; // a kuku: czy wyskakują też pszczółki
+
+  puzzleCols: number; // puzzle: kawałki w poziomie
+  puzzleRows: number; // puzzle: kawałki w pionie
+  puzzleRounds: number; // puzzle: ile obrazków
+
+  patternRounds: number; // wzorki: ile rund
+
   countRounds: number; // liczenie: ile rund
   countMax: number; // liczenie: największa liczba
   countMath: boolean; // liczenie: dodawanie i odejmowanie
@@ -128,6 +139,14 @@ const easy: Difficulty = {
   missingRounds: 3,
   missingLookMs: 4000,
   missingMix: false,
+  peekGoal: 6,
+  peekEveryMs: 1300,
+  peekShowMs: 2600,
+  peekTraps: false,
+  puzzleCols: 2,
+  puzzleRows: 2,
+  puzzleRounds: 2,
+  patternRounds: 4,
   countRounds: 3,
   countMax: 3,
   countMath: false,
@@ -186,6 +205,14 @@ const hard: Difficulty = {
   missingRounds: 5,
   missingLookMs: 4500,
   missingMix: true,
+  peekGoal: 18,
+  peekEveryMs: 620,
+  peekShowMs: 1100,
+  peekTraps: true,
+  puzzleCols: 4,
+  puzzleRows: 3,
+  puzzleRounds: 1,
+  patternRounds: 6,
   countRounds: 6,
   countMax: 20,
   countMath: true,
